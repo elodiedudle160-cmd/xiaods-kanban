@@ -233,6 +233,30 @@
     background: linear-gradient(135deg, transparent 50%, rgba(160,140,90,.55) 50%, rgba(160,140,90,.55) 62%, transparent 62%, transparent 74%, rgba(160,140,90,.55) 74%); border-bottom-right-radius: 12px; }
   html.desktop #noteCard { display: none !important; }
   .aiPanel { max-height: 82%; overflow-y: auto; }
+
+  /* ===== 布局修正 ===== */
+  #petWrap { bottom: 124px; width: min(42vw, 180px); }
+  #shadow { bottom: 116px; width: min(22vw, 92px); }
+  #foodBar { bottom: 86px; left: 12px; }
+  #chatBar { bottom: 36px; }
+  #hint { bottom: 6px; font-size: 10px; }
+  @media (max-width: 430px) {
+    header { padding: 10px 12px 2px; }
+    .title { font-size: 16px; letter-spacing: 0; white-space: nowrap; }
+    .title span { display: none; }
+    .hud { gap: 5px; }
+    .meter { padding: 3px 8px; font-size: 11px; gap: 3px; }
+    #rank { display: none; }
+    #soundBtn, #fsBtn, #desktopBtn { width: 30px; height: 30px; font-size: 13px; }
+    .sideBtns { top: 8px; right: 8px; gap: 6px; }
+    .sideBtns button { width: 32px; height: 32px; font-size: 15px; }
+    .food { width: 32px; height: 32px; font-size: 16px; }
+    #bubble { font-size: 13px; }
+  }
+  /* ===== 拎起挣扎 / 探头滑动 ===== */
+  #petWrap.held #petInner { animation: struggle .38s ease-in-out infinite; }
+  @keyframes struggle { 0%, 100% { transform: rotate(-3deg) scale(1.03,.97); } 50% { transform: rotate(3deg) scale(.97,1.03); } }
+  #petWrap.sliding { transition: transform .5s cubic-bezier(.22,1.35,.36,1); }
 </style>
 </head>
 <body>
@@ -458,6 +482,7 @@
   }
   var SCALE = [523.25, 587.33, 659.25, 783.99, 880];
   function voiceBlip(text, mood) {
+    if (text.length > 18) text = text.slice(0, 18);
     if (!audioOn || !userInteracted) return;
     var shift = 1;
     if (mood === 'happy' || mood === 'love') shift = 1.12;
@@ -465,18 +490,18 @@
     else if (mood === 'angry') shift = 0.9;
     else if (mood === 'sleepy') shift = 0.8;
     else if (mood === 'dizzy') shift = 0.85;
-    var n = clamp(Math.ceil(text.length / 5), 2, 6);
+    var n = clamp(Math.ceil(text.length / 6), 1, 4);
     for (var i = 0; i < n; i++) {
       (function (i) {
         setTimeout(function () {
-          beep(SCALE[Math.floor(Math.random() * SCALE.length)] * shift, 0.05, 'triangle', 0.022);
+          beep(SCALE[Math.floor(Math.random() * SCALE.length)] * shift, 0.05, 'triangle', 0.013);
         }, i * 55);
       })(i);
     }
   }
-  function crunch() { noiseBurst(0.07, 0.12, 1800); setTimeout(function () { noiseBurst(0.06, 0.1, 1400); }, 90); }
-  function thud(v) { beep(90 + Math.random() * 30, 0.12, 'sine', 0.1); noiseBurst(0.06, 0.05, 300); }
-  function whoosh() { noiseBurst(0.16, 0.05, 700); }
+  function crunch() { noiseBurst(0.06, 0.06, 1500); setTimeout(function () { noiseBurst(0.05, 0.05, 1100); }, 90); }
+  function thud(v) { beep(100 + Math.random() * 25, 0.1, 'sine', 0.05); }
+  function whoosh() { beep(560, 0.08, 'sine', 0.02); setTimeout(function () { beep(420, 0.09, 'sine', 0.016); }, 55); }
   function levelup() {
     var notes = [523, 659, 784, 1046];
     for (var i = 0; i < notes.length; i++) {
@@ -809,6 +834,7 @@
   }
   function walkTo(target, onDone) {
     cancelWalk();
+    petWrap.classList.remove('sliding');
     var from = pos.x, dist = target - from;
     if (Math.abs(dist) < 3) { if (onDone) onDone(); return; }
     var dur = Math.max(500, Math.abs(dist) / 0.075);
@@ -840,24 +866,31 @@
     cancelWalk(); clearEdgeTimer();
     edge = side;
     pos.y = 0; pos.rot = 0;
-    edgePeek();
+    petWrap.classList.add('sliding');
+    edgePeek(true);
     say(side === 'left' ? '从左边探个头看看…' : '从右边探个头看看…', 1700);
   }
-  function edgePeek() {
+  function edgePeek(first) {
     if (!edge) return;
     var b = bounds();
-    pos.x = edge === 'left' ? -b.peek : b.peek;
+    petWrap.classList.add('sliding');
+    pos.x = edge === 'left' ? -b.peek + 10 : b.peek - 10;
+    pos.y = 0;
+    pos.rot = edge === 'left' ? -7 : 7;
     applyPos();
     clearEdgeTimer();
-    edgeTimer = setTimeout(edgeHide, 2200);
+    edgeTimer = setTimeout(edgeHide, first ? 2600 : 1800 + Math.random() * 800);
   }
   function edgeHide() {
     if (!edge) return;
     var b = bounds();
+    petWrap.classList.add('sliding');
     pos.x = edge === 'left' ? -b.hidden : b.hidden;
+    pos.y = 0; pos.rot = 0;
     applyPos();
+    bubble.classList.remove('show');
     clearEdgeTimer();
-    edgeTimer = setTimeout(edgePeek, 2800 + Math.random() * 2200);
+    edgeTimer = setTimeout(edgePeek, 2400 + Math.random() * 2600);
   }
   function leaveEdge(inside) {
     if (!edge) return;
@@ -865,8 +898,11 @@
     edge = null;
     if (inside) {
       var b = bounds();
-      pos.x = clamp(pos.x, -b.xMax, b.xMax);
+      petWrap.classList.add('sliding');
+      pos.x = clamp(pos.x, -b.xMax, b.xMax) * 0.6;
+      pos.y = 0; pos.rot = 0;
       applyPos();
+      setTimeout(function () { petWrap.classList.remove('sliding'); }, 560);
     }
   }
 
@@ -1002,7 +1038,7 @@
   function openAIPanel() {
     aiPanel.classList.add('open'); aiOpen = true;
     aiBase.value = AI.base; aiKey.value = AI.key; aiModel.value = AI.model; aiVoice.checked = !!AI.voice;
-    closeTray(); closePanel(); closeAIPanel();
+    closeTray(); closePanel();
   }
   function closeAIPanel() { aiPanel.classList.remove('open'); aiOpen = false; }
   aiSave.addEventListener('click', function () {
@@ -1194,6 +1230,7 @@
     return null;
   }
   function releaseThrow() {
+    petWrap.classList.remove('held');
     if (DESKTOP) { pos.x = 0; pos.y = 0; pos.rot = 0; applyPos(); return; }
     var h = ptr.hist || [];
     var vx = 0, vy = 0;
@@ -1207,8 +1244,8 @@
       }
     }
     var b = bounds();
-    if (pos.x <= -(b.xMax - 30)) { dockEdge('left'); return; }
-    if (pos.x >= b.xMax - 30) { dockEdge('right'); return; }
+    if (pos.x <= -(b.xMax + 4) && Math.abs(vx) < 10) { dockEdge('left'); return; }
+    if (pos.x >= b.xMax + 4 && Math.abs(vx) < 10) { dockEdge('right'); return; }
     pos.vx = vx * 0.9; pos.vy = vy * 0.9;
     pos.rot = 0;
     pos.air = true;
@@ -1220,7 +1257,7 @@
   pet.addEventListener('pointerdown', function (e) {
     if (ptr.active) return;
     e.preventDefault();
-    closeTray(); closePanel();
+    closeTray(); closePanel(); closeAIPanel();
     if (edge) {
       var side = edge;
       leaveEdge(true);
@@ -1233,8 +1270,10 @@
       return;
     }
     cancelWalk();
+    petWrap.classList.remove('sliding');
     if (pos.air) { pos.air = false; stopPhys(); petWrap.classList.remove('air'); }
     ptr.active = true;
+    petWrap.classList.add('held');
     ptr.zone = zoneOf(e.target);
     ptr.sx = e.clientX; ptr.sy = e.clientY;
     ptr.moved = false; ptr.pettingStarted = false;
@@ -1291,6 +1330,7 @@
     ptr.active = false;
     clearTimeout(ptr.longT);
     if (ptr.pettingStarted) { ptr.pettingStarted = false; endPetting(); return; }
+    petWrap.classList.remove('held');
     if (ptr.moved) { releaseThrow(); return; }
     if (e && e.type === 'pointercancel') return;
     poke(ptr.zone || 'body');
