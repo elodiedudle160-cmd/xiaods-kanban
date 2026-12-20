@@ -212,6 +212,27 @@
   .aiRow button#aiClose { background: #c9d6f2; color: #3a4c74; }
   .aiTip { margin-top: 8px; font-size: 10px; line-height: 1.5; color: #8a96b8; }
   html.desktop #chatBar, html.desktop #aiPanel { display: none !important; }
+
+  /* ===== duang 动效 ===== */
+  #petInner.squash { animation: duang .34s cubic-bezier(.25,1.5,.5,1); }
+  @keyframes duang { 0% { transform: scale(1.14,.8); } 35% { transform: scale(.9,1.12); } 65% { transform: scale(1.07,.94); } 100% { transform: scale(1,1); } }
+  .float.dust { color: #b9c6e2; font-size: 22px; }
+  /* ===== 便签卡片（可拖动/缩放） ===== */
+  #noteCard { position: absolute; left: 12px; top: 118px; width: 176px; height: 128px; z-index: 9;
+    background: rgba(255,252,232,.97); border: 1.5px solid #f0e0a8; border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(130,110,60,.18); display: none; flex-direction: column; overflow: hidden; }
+  #noteCard.open { display: flex; }
+  #noteHead { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 4px 10px;
+    font-size: 11px; font-weight: 700; color: #8a7a4a; background: rgba(255,240,190,.7); cursor: grab;
+    touch-action: none; user-select: none; -webkit-user-select: none; }
+  #noteHead:active { cursor: grabbing; }
+  #noteHead button { border: none; background: transparent; font-size: 11px; color: #a08c5a; cursor: pointer; padding: 0 2px; }
+  #noteCard #noteInput { flex: 1; width: 100%; border: none; border-radius: 0; resize: none; background: transparent;
+    padding: 6px 10px 8px; font-size: 12px; font-family: inherit; color: #5a5040; outline: none; line-height: 1.5; }
+  #noteResize { position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; cursor: nwse-resize; touch-action: none;
+    background: linear-gradient(135deg, transparent 50%, rgba(160,140,90,.55) 50%, rgba(160,140,90,.55) 62%, transparent 62%, transparent 74%, rgba(160,140,90,.55) 74%); border-bottom-right-radius: 12px; }
+  html.desktop #noteCard { display: none !important; }
+  .aiPanel { max-height: 82%; overflow-y: auto; }
 </style>
 </head>
 <body>
@@ -313,6 +334,7 @@
 
     <div class="sideBtns">
       <button id="aiBtn" aria-label="AI 接入">⚙️</button>
+      <button id="noteBtn" aria-label="便签">📝</button>
       <button id="skinBtn" aria-label="换装">👕</button>
       <button id="widgetBtn" aria-label="挂件">📅</button>
     </div>
@@ -328,11 +350,15 @@
       <div class="pTime" id="pTime">--:--:--</div>
       <div class="pSub" id="pSub">--</div>
       <div class="pWeather" id="pWeather">☁ 点我获取天气…</div>
-      <input id="noteInput" placeholder="写点便签…" maxlength="60" autocomplete="off">
     </div>
 
     <div id="skinTray" class="tray"></div>
 
+    <div id="noteCard">
+      <div id="noteHead"><span>📝 便签 · 拖我</span><button id="noteClose" aria-label="收起便签">✕</button></div>
+      <textarea id="noteInput" placeholder="写点便签…" maxlength="300"></textarea>
+      <div id="noteResize"></div>
+    </div>
     <div id="chatBar">
       <input id="chatInput" placeholder="和小ds说句话…（点 ⚙️ 接入 API 更聪明）" maxlength="120" autocomplete="off">
       <button id="chatSend">发送</button>
@@ -347,9 +373,11 @@
       <input id="aiModel" type="text" placeholder="deepseek-chat" autocomplete="off">
       <div class="aiRow">
         <label class="aiCheck"><input type="checkbox" id="aiVoice" checked> 语音朗读</label>
+        <button id="aiTest">测试</button>
         <button id="aiSave">保存</button>
         <button id="aiClose">关闭</button>
       </div>
+      <div id="aiStatus" class="aiTip" style="color:#4f6ea8;font-weight:600"></div>
       <div class="aiTip">Key 只存在你的手机本地，直接发给你填的服务商，不会上传；别填余额很大的 Key。不填也能玩离线版。每次 AI 回复消耗 1 点 ⚡ 算力，点左下角喂 Token 补充。</div>
     </div>
 
@@ -362,7 +390,7 @@
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
-  var app = $('#app'), stage = $('#stage'), petWrap = $('#petWrap'), pet = $('#pet'), bubble = $('#bubble');
+  var app = $('#app'), stage = $('#stage'), petWrap = $('#petWrap'), pet = $('#pet'), bubble = $('#bubble'), petInner = $('#petInner');
   var shadow = $('#shadow'), gHead = $('#gHead'), gBody = $('#gBody'), gAnt = $('#gAnt'), eyeL = $('#eyeL'), eyeR = $('#eyeR');
   var mouthEl = $('#mouth'), bondEl = $('#bond'), rankEl = $('#rank'), meterEl = $('#meter');
   var soundBtn = $('#soundBtn'), fsBtn = $('#fsBtn'), skinBtn = $('#skinBtn'), widgetBtn = $('#widgetBtn');
@@ -375,7 +403,8 @@
   deskClose.addEventListener('click', function () { try { window.PetNative.closeOverlay(); } catch (e) {} });
   var panel = $('#panel'), skinTray = $('#skinTray'), pTime = $('#pTime'), pSub = $('#pSub'), pWeather = $('#pWeather'), noteInput = $('#noteInput');
   var foodBar = $('#foodBar');
-  var aiPanel = $('#aiPanel'), aiBtn = $('#aiBtn'), aiBase = $('#aiBase'), aiKey = $('#aiKey'), aiModel = $('#aiModel'), aiVoice = $('#aiVoice'), aiSave = $('#aiSave'), aiClose = $('#aiClose'), chatInput = $('#chatInput'), chatSend = $('#chatSend'), computeEl = $('#compute');
+  var aiPanel = $('#aiPanel'), aiBtn = $('#aiBtn'), aiBase = $('#aiBase'), aiKey = $('#aiKey'), aiModel = $('#aiModel'), aiVoice = $('#aiVoice'), aiSave = $('#aiSave'), aiClose = $('#aiClose'), chatInput = $('#chatInput'), chatSend = $('#chatSend'), computeEl = $('#compute'), aiTest = $('#aiTest'), aiStatus = $('#aiStatus');
+  var noteCard = $('#noteCard'), noteBtn = $('#noteBtn'), noteClose = $('#noteClose'), noteHead = $('#noteHead'), noteResize = $('#noteResize');
 
   var userInteracted = false;
   window.addEventListener('pointerdown', function () { userInteracted = true; }, true);
@@ -689,6 +718,33 @@
     if (physRaf) cancelAnimationFrame(physRaf);
     physRaf = 0;
   }
+  var squashT = 0;
+  function duangSquash() {
+    petInner.classList.remove('squash'); void petInner.getBoundingClientRect(); petInner.classList.add('squash');
+    clearTimeout(squashT); squashT = setTimeout(function () { petInner.classList.remove('squash'); }, 340);
+  }
+  function boing(power) {
+    if (!audioOn) return;
+    power = power || 1;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = actx || new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(190 + 120 * power, t);
+      o.frequency.exponentialRampToValueAtTime(70, t + 0.2);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.09 * power, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + 0.26);
+    } catch (e) {}
+  }
+  function spawnDust(n) {
+    for (var i = 0; i < n; i++) spawnFloat('·', 0.35 + Math.random() * 0.3, 0.86 + Math.random() * 0.06, 'dust');
+  }
   function startPhys() {
     petWrap.classList.add('air');
     if (physOn) return;
@@ -699,16 +755,20 @@
     if (!physOn) return;
     if (!pos.air) { physOn = false; physRaf = 0; return; }
     var b = bounds();
-    pos.vy += 0.9; pos.x += pos.vx; pos.y += pos.vy;
-    if (pos.x > b.hidden) { pos.x = b.hidden; pos.vx = -Math.abs(pos.vx) * 0.5; }
-    if (pos.x < -b.hidden) { pos.x = -b.hidden; pos.vx = Math.abs(pos.vx) * 0.5; }
+    pos.vy += 0.82; pos.vx *= 0.995;
+    pos.x += pos.vx; pos.y += pos.vy;
+    if (pos.x > b.xMax + 26) { pos.x = b.xMax + 26; pos.vx = -Math.abs(pos.vx) * 0.74; boing(0.5); duangSquash(); }
+    if (pos.x < -(b.xMax + 26)) { pos.x = -(b.xMax + 26); pos.vx = Math.abs(pos.vx) * 0.74; boing(0.5); duangSquash(); }
     if (pos.y >= 0 && pos.vy > 0) {
       pos.y = 0;
-      if (pos.vy > 4.2) {
+      if (pos.vy > 3.4) {
         lastImpact = Math.max(lastImpact, pos.vy);
-        pos.vy = -pos.vy * 0.42; pos.vx *= 0.62;
-        thud(pos.vy);
+        var imp = pos.vy;
+        pos.vy = -pos.vy * 0.56; pos.vx *= 0.74;
+        boing(Math.min(1, imp / 16));
+        duangSquash();
         retrigger(gBody, 'bounce', 520);
+        spawnDust(Math.min(5, Math.floor(imp / 4)));
       } else {
         pos.vy = 0; pos.vx = 0; pos.air = false; pos.rot = 0;
         petWrap.classList.remove('air');
@@ -718,7 +778,7 @@
         return;
       }
     }
-    pos.rot = clamp(pos.vx * 1.6, -24, 24);
+    pos.rot = clamp(pos.vx * 2.0, -30, 30) + Math.sin(performance.now() / 90) * (pos.air ? 2 : 0);
     applyPos();
     physRaf = requestAnimationFrame(physStep);
   }
@@ -726,6 +786,7 @@
     var hard = lastImpact > 9;
     lastImpact = 0;
     resetIdle();
+    boing(1); duangSquash(); spawnDust(hard ? 5 : 3);
     if (hard) {
       setMood('dizzy', 1600);
       say('哎哟…摔疼了…', 1800);
@@ -750,7 +811,8 @@
     cancelWalk();
     var from = pos.x, dist = target - from;
     if (Math.abs(dist) < 3) { if (onDone) onDone(); return; }
-    var dur = Math.max(450, Math.abs(dist) / 0.085);
+    var dur = Math.max(500, Math.abs(dist) / 0.075);
+    var hops = Math.max(2, Math.round(Math.abs(dist) / 62));
     var t0 = performance.now();
     var state = { raf: 0 };
     walking = state;
@@ -759,14 +821,15 @@
       if (walking !== state) return;
       var k = Math.min(1, (t - t0) / dur);
       pos.x = from + dist * k;
-      pos.y = 0; pos.rot = 0;
+      pos.y = -Math.abs(Math.sin(k * Math.PI * hops)) * 9;
+      pos.rot = Math.sin(k * Math.PI * hops * 2) * 4;
       applyPos();
       if (k < 1) { state.raf = requestAnimationFrame(step); }
       else {
         walking = null;
         petWrap.classList.remove('walking');
-        pos.x = target; pos.y = 0; applyPos();
-        retrigger(gHead, 'squish', 350);
+        pos.x = target; pos.y = 0; pos.rot = 0; applyPos();
+        duangSquash(); boing(0.35);
         if (onDone) onDone();
       }
     };
@@ -955,6 +1018,40 @@
   });
   aiClose.addEventListener('click', closeAIPanel);
   aiBtn.addEventListener('click', function () { if (aiOpen) closeAIPanel(); else openAIPanel(); });
+  function chatUrl(base) {
+    base = String(base || '').trim().replace(/\/+$/, '');
+    if (/\/chat\/completions$/.test(base)) return base;
+    return base + '/chat/completions';
+  }
+  aiTest.addEventListener('click', function () {
+    AI.base = (aiBase.value || '').trim() || 'https://api.deepseek.com';
+    AI.key = (aiKey.value || '').trim();
+    AI.model = (aiModel.value || '').trim() || 'deepseek-chat';
+    if (!AI.key) { aiStatus.textContent = '❌ 先填 API Key'; return; }
+    aiStatus.textContent = '⏳ 测试连接中…';
+    aiTest.disabled = true;
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 20000) : 0;
+    fetch(chatUrl(AI.base), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + AI.key },
+      body: JSON.stringify({ model: AI.model, messages: [{ role: 'user', content: '你好，只回复ok' }], max_tokens: 8 }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        if (timer) clearTimeout(timer);
+        aiTest.disabled = false;
+        if (!r.ok) { aiStatus.textContent = '❌ HTTP ' + r.status + '：' + String(t).slice(0, 90); return; }
+        aiStatus.textContent = '✅ 连接成功！可以保存了';
+        beep(660, .08, 'triangle', .07);
+      });
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      aiTest.disabled = false;
+      var m = String((err && err.message) || err);
+      aiStatus.textContent = '❌ 连不上：' + (m === 'Failed to fetch' ? '网络/跨域问题，或 Base URL 不对' : m.slice(0, 80));
+    });
+  });
 
   function speak(text) {
     if (!AI.voice || !audioOn) return;
@@ -1015,7 +1112,7 @@
     setMood('neutral');
     say('让我想想…', 1500);
     chatSend.disabled = true;
-    var url = AI.base.replace(/\/+$/, '') + '/chat/completions';
+    var url = chatUrl(AI.base);
     var sys = AI_SYSTEM + ' 当前状态：好感度' + bond + '，算力' + compute + '，现在' + new Date().getHours() + '点。';
     fetch(url, {
       method: 'POST',
@@ -1035,7 +1132,9 @@
       updateCompute(1);
       cancelWalk(); resetIdle(); clearTimeout(revertT);
       setMood('dizzy', 1500);
-      say('接口出错了…' + String((err && err.message) || '网络').slice(0, 36), 2600);
+      var em = String((err && err.message) || '网络');
+      if (/Failed to fetch|NetworkError|aborted/i.test(em)) em = /aborted/i.test(em) ? '请求超时' : '连不上接口（跨域或网络）';
+      say('接口出错了…' + em.slice(0, 36), 2600);
     });
   }
   function sendChat() {
@@ -1110,7 +1209,7 @@
     var b = bounds();
     if (pos.x <= -(b.xMax - 30)) { dockEdge('left'); return; }
     if (pos.x >= b.xMax - 30) { dockEdge('right'); return; }
-    pos.vx = vx * 0.7; pos.vy = vy * 0.7;
+    pos.vx = vx * 0.9; pos.vy = vy * 0.9;
     pos.rot = 0;
     pos.air = true;
     lastImpact = 0;
@@ -1313,6 +1412,57 @@
       blinkLoop();
     }, 1800 + Math.random() * 2800);
   })();
+
+  /* ================= 便签（可拖动、可缩放） ================= */
+  var noteOpen = false;
+  function openNote() { noteCard.classList.add('open'); noteOpen = true; closeTray(); closePanel(); closeAIPanel(); }
+  function closeNote() { noteCard.classList.remove('open'); noteOpen = false; }
+  noteBtn.addEventListener('click', function () { if (noteOpen) closeNote(); else openNote(); });
+  noteClose.addEventListener('click', closeNote);
+  var nGeo = null;
+  try { nGeo = JSON.parse(localStorage.getItem('xiaods-note-geo') || 'null'); } catch (e) {}
+  function applyNoteGeo() {
+    if (!nGeo) return;
+    var stg = stage.getBoundingClientRect();
+    var l = clamp(nGeo.l || 0, 0, Math.max(0, stg.width - 110));
+    var t = clamp(nGeo.t || 0, 0, Math.max(0, stg.height - 80));
+    noteCard.style.left = l + 'px'; noteCard.style.top = t + 'px';
+    noteCard.style.width = clamp(nGeo.w || 176, 120, Math.max(120, stg.width - l - 6)) + 'px';
+    noteCard.style.height = clamp(nGeo.h || 128, 90, Math.max(90, stg.height - t - 6)) + 'px';
+  }
+  function saveNoteGeo() { try { localStorage.setItem('xiaods-note-geo', JSON.stringify(nGeo)); } catch (e) {} }
+  applyNoteGeo();
+  window.addEventListener('resize', applyNoteGeo);
+  var nDrag = { on: false, mode: 'move', sx: 0, sy: 0, l: 0, t: 0, w: 0, h: 0 };
+  function noteDown(mode) {
+    return function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var stg = stage.getBoundingClientRect(), r = noteCard.getBoundingClientRect();
+      nDrag.on = true; nDrag.mode = mode; nDrag.sx = e.clientX; nDrag.sy = e.clientY;
+      nDrag.l = r.left - stg.left; nDrag.t = r.top - stg.top; nDrag.w = r.width; nDrag.h = r.height;
+      if (!nGeo) nGeo = { l: nDrag.l, t: nDrag.t, w: nDrag.w, h: nDrag.h };
+      resetIdle();
+    };
+  }
+  noteHead.addEventListener('pointerdown', noteDown('move'));
+  noteResize.addEventListener('pointerdown', noteDown('size'));
+  window.addEventListener('pointermove', function (e) {
+    if (!nDrag.on) return;
+    var stg = stage.getBoundingClientRect();
+    var dx = e.clientX - nDrag.sx, dy = e.clientY - nDrag.sy;
+    if (nDrag.mode === 'move') {
+      nGeo.l = clamp(nDrag.l + dx, 0, Math.max(0, stg.width - 80));
+      nGeo.t = clamp(nDrag.t + dy, 0, Math.max(0, stg.height - 60));
+      noteCard.style.left = nGeo.l + 'px'; noteCard.style.top = nGeo.t + 'px';
+    } else {
+      nGeo.w = clamp(nDrag.w + dx, 120, Math.max(120, stg.width - nDrag.l - 6));
+      nGeo.h = clamp(nDrag.h + dy, 90, Math.max(90, stg.height - nDrag.t - 6));
+      noteCard.style.width = nGeo.w + 'px'; noteCard.style.height = nGeo.h + 'px';
+    }
+  });
+  function noteUp() { if (!nDrag.on) return; nDrag.on = false; saveNoteGeo(); }
+  window.addEventListener('pointerup', noteUp);
+  window.addEventListener('pointercancel', noteUp);
 
   /* ================= 初始化 ================= */
   loadSkin();
