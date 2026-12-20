@@ -257,6 +257,10 @@
   #petWrap.held #petInner { animation: struggle .38s ease-in-out infinite; }
   @keyframes struggle { 0%, 100% { transform: rotate(-3deg) scale(1.03,.97); } 50% { transform: rotate(3deg) scale(.97,1.03); } }
   #petWrap.sliding { transition: transform .5s cubic-bezier(.22,1.35,.36,1); }
+
+  #panel.open, #aiPanel.open { opacity: 1 !important; pointer-events: auto !important; }
+  #panel.open { transform: none !important; }
+  #aiPanel.open { transform: translateX(-50%) !important; }
 </style>
 </head>
 <body>
