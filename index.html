@@ -1522,7 +1522,7 @@
 document.addEventListener('click', function (e) {
   if (!/[?&]debug=1/.test(location.search)) return;
   var b = document.getElementById('dbgLayout');
-  if (b) b.textContent += '\nclick:' + (e.target && (e.target.id || e.target.tagName)) + ' | ai=' + document.getElementById('aiPanel').className;
+  setTimeout(function(){ var p=document.getElementById('aiPanel'); if(b){ b.textContent += '\nAFTER ai=' + p.className + ' op=' + getComputedStyle(p).opacity + ' tf=' + getComputedStyle(p).transform; } }, 200);
 }, true);
 setTimeout(function () {
   if (!/[?&]debug=1/.test(location.search)) return;
@@ -1530,6 +1530,7 @@ setTimeout(function () {
   var el = document.createElement('pre'); el.id = 'dbgLayout';
   el.style.cssText = 'position:fixed;left:4px;top:150px;z-index:99999;background:rgba(255,255,255,.92);color:#000;font-size:10px;margin:0;padding:2px;max-width:92vw;white-space:pre-wrap;';
   el.textContent = ['vw ' + innerWidth + 'x' + innerHeight + ' docH ' + document.documentElement.clientHeight + ' appH ' + document.getElementById('app').getBoundingClientRect().height].concat(['app','stage','chatBar','foodBar','hint','petWrap','aiPanel'].map(g)).join('\n');
+  try { var gb=document.getElementById('gBody'), gr=document.querySelector('#gBody rect'), gw=document.getElementById('gBodyWrap'); el.textContent += '\ngbody tf=' + getComputedStyle(gb).transform + ' ani=' + getComputedStyle(gb).animationName + ' rect=' + JSON.stringify(gr.getBoundingClientRect()) + ' wrapTf=' + getComputedStyle(gw).transform; } catch(err) { el.textContent += '\ngbody err ' + err; }
   document.body.appendChild(el);
 }, 1500);
 </script>
