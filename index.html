@@ -261,6 +261,22 @@
   #panel.open, #aiPanel.open { opacity: 1 !important; pointer-events: auto !important; }
   #panel.open { transform: none !important; }
   #aiPanel.open { transform: translateX(-50%) !important; }
+
+  /* ===== AI 动作 ===== */
+  #petInner.jump { animation: petJump .58s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes petJump { 0% { transform: translateY(0) scale(1,1); } 25% { transform: translateY(-6px) scale(1.1,.86); } 55% { transform: translateY(-52px) scale(.94,1.08); } 80% { transform: translateY(4px) scale(1.1,.86); } 100% { transform: translateY(0) scale(1,1); } }
+  #petInner.spin { animation: petSpin .7s cubic-bezier(.3,.8,.4,1); }
+  @keyframes petSpin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(.9); } 100% { transform: rotate(360deg) scale(1); } }
+  #petInner.shake { animation: petShake .5s ease-in-out; }
+  @keyframes petShake { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-9deg); } 35% { transform: rotate(9deg); } 55% { transform: rotate(-7deg); } 75% { transform: rotate(6deg); } }
+  #petInner.dance { animation: petDance .95s ease-in-out; }
+  @keyframes petDance { 0%, 100% { transform: translateY(0) rotate(0); } 20% { transform: translateY(-8px) rotate(-8deg); } 40% { transform: translateY(0) rotate(0); } 60% { transform: translateY(-8px) rotate(8deg); } 80% { transform: translateY(0) rotate(0); } }
+  #petInner.chomp { animation: petChomp .6s ease-in-out; }
+  @keyframes petChomp { 0%, 100% { transform: scale(1,1); } 25% { transform: scale(1.08,.88); } 50% { transform: scale(.95,1.06); } 75% { transform: scale(1.06,.92); } }
+  #petInner.tilt { animation: petTilt .6s ease-in-out; }
+  @keyframes petTilt { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-10deg) translateY(-4px); } 70% { transform: rotate(10deg) translateY(-4px); } }
+  #petInner.wave { animation: petWave .7s ease-in-out 2; }
+  @keyframes petWave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg) translateY(-4px); } 75% { transform: rotate(6deg) translateY(-4px); } }
 </style>
 </head>
 <body>
@@ -1106,7 +1122,7 @@
     } catch (e) {}
   }
 
-  var AI_SYSTEM = '你是「小ds」，一只住在手机上的蓝白小机器人桌宠，性格软萌黏人、有点小傲娇、聪明爱撒娇。用简短可爱中文回复，1到2句、不超过45字，可带一点颜文字。必须只输出一个 JSON 对象，不要 markdown：{"reply":"你说的话","emotion":"happy|shy|love|angry|surprised|dizzy|sleepy|neutral","action":"squish|bounce|wink|spark|none"}。根据用户的话选 emotion 和 action：正常聊天用 happy 或 shy，被夸用 love，被欺负用 angry 或 dizzy，困了用 sleepy。';
+  var AI_SYSTEM = '你是「小ds」，一只住在手机上的蓝白小机器人桌宠，性格软萌黏人、有点小傲娇、聪明爱撒娇。用简短可爱中文回复，1到2句、不超过45字，可带一点颜文字。必须只输出一个 JSON 对象，不要 markdown：{"reply":"你说的话","emotion":"happy|shy|love|angry|surprised|dizzy|sleepy|neutral","action":"jump|spin|shake|dance|walk|peek|wave|chomp|tilt|squish|wink|spark|heart|sleep"}。rules：1) action 必须从列表里选一个，不要写 none；2) 日常开心用 jump 或 wave，被夸/心动用 heart 或 spin，被欺负用 shake，困了用 sleep，被摸头用 heart 或 squish；3) 用户让你跳、转圈、跳舞、走一走、探头、挥手、吃东西、睡觉时，reply 要回应并选对应 action；4) emotion 与 action 要搭。';
   var OFFLINE = [
     ['你好|嗨|hi|hello|在吗|在不在', '在的在的！随时待命～'],
     ['吃|饿|饭|零食', '给我喂点 Token 算力就好啦⚡'],
@@ -1127,6 +1143,35 @@
     updateBond(1);
     beep(680, 0.06, 'triangle', 0.05);
   }
+  function petAction(act, emo) {
+    act = String(act || '').toLowerCase();
+    var map = { jump: 'jump', hop: 'jump', bounce: 'jump', spin: 'spin', turn: 'spin', rotate: 'spin', walk: 'walk', wander: 'walk', peek: 'peek', dance: 'dance', shake: 'shake', angry: 'shake', headshake: 'shake', wave: 'wave', hello: 'wave', chomp: 'chomp', eat: 'chomp', bite: 'chomp', tilt: 'tilt', nod: 'tilt', squish: 'squish', wink: 'wink', spark: 'spark', love: 'heart', heart: 'heart', shy: 'heart', sleep: 'sleep', yawn: 'sleep', sleepy: 'sleep', pet: 'heart', pat: 'heart' };
+    var a = map[act] || '';
+    if (!a) {
+      if (emo === 'love') a = 'heart';
+      else if (emo === 'happy') a = 'jump';
+      else if (emo === 'shy') a = 'squish';
+      else if (emo === 'angry') a = 'shake';
+      else if (emo === 'surprised') a = 'jump';
+      else if (emo === 'sleepy') a = 'sleep';
+      else if (emo === 'dizzy') a = 'shake';
+      else a = 'tilt';
+    }
+    if (a === 'jump') { retrigger(petInner, 'jump', 620); boing(0.6); spawnDust(2); }
+    else if (a === 'spin') { retrigger(petInner, 'spin', 760); beep(660, .08, 'triangle', .05); setTimeout(function () { beep(880, .1, 'triangle', .05); }, 120); }
+    else if (a === 'walk') { var bb = bounds(); walkTo((Math.random() * 2 - 1) * bb.xMax * 0.8, null); }
+    else if (a === 'peek') { dockEdge(Math.random() < 0.5 ? 'left' : 'right'); }
+    else if (a === 'dance') { retrigger(petInner, 'dance', 1000); beep(523, .08, 'triangle', .05); setTimeout(function () { beep(659, .08, 'triangle', .05); }, 150); setTimeout(function () { beep(784, .1, 'triangle', .05); }, 300); }
+    else if (a === 'shake') { retrigger(petInner, 'shake', 560); spawnFloat('💢', 0.72, 0.12, 'star'); beep(180, .1, 'square', .04); }
+    else if (a === 'wave') { retrigger(petInner, 'wave', 1400); spawnFloat('👋', 0.78, 0.16); beep(660, .07, 'triangle', .05); }
+    else if (a === 'chomp') { retrigger(petInner, 'chomp', 620); crunch(); spawnFloat('😋', 0.5, 0.14); }
+    else if (a === 'tilt') { retrigger(petInner, 'tilt', 660); }
+    else if (a === 'squish') { retrigger(gHead, 'squish', 450); duangSquash(); }
+    else if (a === 'wink') { retrigger(Math.random() < 0.5 ? eyeL : eyeR, 'wink', 420); }
+    else if (a === 'spark') { retrigger(gAnt, 'wiggle', 520); retrigger(pet, 'spark-on', 420); }
+    else if (a === 'heart') { spawnFloat('♥', 0.4, 0.2, 'heart'); spawnFloat('♥', 0.6, 0.14, 'heart'); retrigger(petInner, 'jump', 620); }
+    else if (a === 'sleep') { setMood('sleepy', 3400); spawnFloat('💤', 0.6, 0.1, 'zzz'); }
+  }
   function handleAIReply(content) {
     var data = null;
     try { var m = String(content).match(/\{[\s\S]*\}/); data = JSON.parse(m ? m[0] : content); } catch (e) {}
@@ -1135,8 +1180,9 @@
     reply = String(reply || '…').slice(0, 90);
     if (MOODS.indexOf(emo) < 0) emo = 'happy';
     cancelWalk(); resetIdle(); clearTimeout(revertT);
-    setMood(emo, 2800);
-    if (act && act !== 'none') { try { playFx(act); } catch (e) {} }
+    setMood(emo, 3500);
+    if (!reply || reply === '…') { reply = '唔…我没听清，再说一次？'; emo = 'surprised'; }
+    try { petAction(act, emo); } catch (e) {}
     updateBond(1);
     say(reply, 4200);
     speak(reply);
@@ -1166,7 +1212,8 @@
     }).then(function (j) {
       chatSend.disabled = false;
       var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-      handleAIReply(c || '');
+      if (!c) { chatSend.disabled = false; say('唔…API 没返回内容，再试一次？', 2400); return; }
+      handleAIReply(c);
     }).catch(function (err) {
       chatSend.disabled = false;
       updateCompute(1);
