@@ -49,6 +49,15 @@
 </header>
 <div class="note">摸鱼也要有帅哥陪</div>
 <footer>模型：Live2D 官方免费示例「Natori」© Live2D Inc.（Free Material License）<br>组件：l2d-widget（MIT）</footer>
+<script>
+window.__dbg = [];
+function dbg(m){ window.__dbg.push(String(m)); var el=document.getElementById('dbg'); if(!el){ el=document.createElement('pre'); el.id='dbg'; el.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;color:#c00;background:rgba(255,255,255,.92);font-size:9px;max-width:96vw;max-height:45vh;overflow:auto;margin:0;padding:2px;white-space:pre-wrap;'; document.body.appendChild(el);} el.textContent = window.__dbg.slice(-14).join('\n'); }
+window.addEventListener('error', function(e){ dbg('ERR:'+(e.message||'')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||'')); });
+window.addEventListener('unhandledrejection', function(e){ dbg('REJ:'+(e.reason && (e.reason.message||e.reason)) ); });
+var _ce=console.error, _cw=console.warn;
+console.error=function(){ dbg('E:'+Array.prototype.join.call(arguments,' ')); _ce.apply(console, arguments); };
+console.warn=function(){ dbg('W:'+Array.prototype.join.call(arguments,' ')); _cw.apply(console, arguments); };
+</script>
 <script src="l2d/dist/index.min.js"></script>
 <script>
 (function () {
@@ -57,7 +66,7 @@
   var size = small
     ? { width: Math.round(window.innerWidth * 0.98), height: Math.round(Math.min(window.innerHeight * 0.75, 560)) }
     : { width: 470, height: 640 };
-  window.L2D_WIDGET.createWidget({
+  var _w = window.L2D_WIDGET.createWidget({
     model: {
       path: 'models/Natori/Natori.model3.json',
       tips: {
@@ -83,6 +92,11 @@
     transitionDuration: 1200,
     primaryColor: 'rgba(226, 109, 152, 0.92)'
   });
+  try {
+    _w.l2d.on('loadstart', function(n){ dbg('loadstart '+n); });
+    _w.l2d.on('loadprogress', function(l,t,f){ dbg('progress '+l+'/'+t+' '+f); });
+    _w.l2d.on('loaded', function(){ dbg('LOADED'); });
+  } catch(e) { dbg('bind='+e); }
 })();
 </script>
 </body>
