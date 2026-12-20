@@ -277,6 +277,58 @@
   @keyframes petTilt { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-10deg) translateY(-4px); } 70% { transform: rotate(10deg) translateY(-4px); } }
   #petInner.wave { animation: petWave .7s ease-in-out 2; }
   @keyframes petWave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg) translateY(-4px); } 75% { transform: rotate(6deg) translateY(-4px); } }
+
+  /* ===== 手臂关节 & 待机小动作 ===== */
+  .arm { transform-box: fill-box; transform-origin: 50% 16%; }
+  #armL { animation: armSwayL 3.4s ease-in-out infinite; }
+  #armR { animation: armSwayR 3.4s ease-in-out infinite; }
+  @keyframes armSwayL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-8deg); } }
+  @keyframes armSwayR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(8deg); } }
+  /* 挥手 */
+  #petWrap.act-wave #armR { animation: armWave .42s ease-in-out 3; }
+  @keyframes armWave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-78deg) translateY(-4px); } }
+  #petWrap.act-wave #petInner { animation: hop .42s ease-in-out 3; }
+  @keyframes hop { 0%, 100% { transform: translateY(0) scale(1,1); } 45% { transform: translateY(-12px) scale(.97,1.05); } 70% { transform: translateY(0) scale(1.06,.92); } }
+  #petWrap.act-wave #gTilt { animation: tiltWave .42s ease-in-out 3; }
+  @keyframes tiltWave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(5deg); } }
+  /* 跳舞 */
+  #petWrap.act-dance #petInner { animation: danceBody .5s ease-in-out infinite; }
+  @keyframes danceBody { 0%, 100% { transform: rotate(-6deg) translateY(0); } 25% { transform: rotate(0) translateY(-10px) scale(.97,1.04); } 50% { transform: rotate(6deg) translateY(0); } 75% { transform: rotate(0) translateY(-10px) scale(.97,1.04); } }
+  #petWrap.act-dance #armL { animation: danceArmL .5s ease-in-out infinite; }
+  #petWrap.act-dance #armR { animation: danceArmR .5s ease-in-out infinite; }
+  @keyframes danceArmL { 0%, 100% { transform: rotate(-55deg); } 50% { transform: rotate(15deg); } }
+  @keyframes danceArmR { 0%, 100% { transform: rotate(15deg); } 50% { transform: rotate(55deg); } }
+  #petWrap.act-dance #gTilt { animation: danceHead .5s ease-in-out infinite; }
+  @keyframes danceHead { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+  /* 跳 */
+  #petWrap.act-jump #petInner { animation: petJump .62s cubic-bezier(.3,1.4,.5,1); }
+  #petWrap.act-jump #armL { animation: jumpArmL .62s cubic-bezier(.3,1.4,.5,1); }
+  #petWrap.act-jump #armR { animation: jumpArmR .62s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes jumpArmL { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-50deg); } }
+  @keyframes jumpArmR { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(50deg); } }
+  /* 生气 */
+  #petWrap.act-shake #petInner { animation: petShake .45s ease-in-out 2; }
+  #petWrap.act-shake #armL { animation: shakeArmL .45s ease-in-out 2; }
+  #petWrap.act-shake #armR { animation: shakeArmR .45s ease-in-out 2; }
+  @keyframes shakeArmL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-40deg); } }
+  @keyframes shakeArmR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(40deg); } }
+  /* 吃东西 */
+  #petWrap.act-chomp #petInner { animation: petChomp .55s ease-in-out 2; }
+  #petWrap.act-chomp #armL { animation: chompArmL .55s ease-in-out 2; }
+  #petWrap.act-chomp #armR { animation: chompArmR .55s ease-in-out 2; }
+  @keyframes chompArmL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(42deg); } }
+  @keyframes chompArmR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-42deg); } }
+  /* 爱心 */
+  #petWrap.act-heart #armL { animation: heartArmL .6s cubic-bezier(.34,1.56,.64,1) 2; }
+  #petWrap.act-heart #armR { animation: heartArmR .6s cubic-bezier(.34,1.56,.64,1) 2; }
+  @keyframes heartArmL { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-48deg); } }
+  @keyframes heartArmR { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(48deg); } }
+  #petWrap.act-heart #petInner { animation: hop .6s cubic-bezier(.34,1.56,.64,1) 2; }
+  /* 歪头 */
+  #petWrap.act-tilt #gTilt { animation: tiltHead .95s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes tiltHead { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-13deg); } 70% { transform: rotate(11deg); } }
+  /* 转圈 */
+  #petWrap.act-spin #petInner { animation: petSpin .72s cubic-bezier(.3,.8,.4,1); }
 </style>
 </head>
 <body>
@@ -315,8 +367,8 @@
 
           <g id="gBodyWrap">
             <g id="gBody">
-              <ellipse cx="72" cy="226" rx="13" ry="22" transform="rotate(20 72 226)" fill="url(#gHeadFill)" stroke="currentColor" stroke-width="3"/>
-              <ellipse cx="188" cy="226" rx="13" ry="22" transform="rotate(-20 188 226)" fill="url(#gHeadFill)" stroke="currentColor" stroke-width="3"/>
+              <g id="armL" class="arm"><ellipse cx="72" cy="226" rx="13" ry="22" transform="rotate(20 72 226)" fill="url(#gHeadFill)" stroke="currentColor" stroke-width="3"/></g>
+              <g id="armR" class="arm"><ellipse cx="188" cy="226" rx="13" ry="22" transform="rotate(-20 188 226)" fill="url(#gHeadFill)" stroke="currentColor" stroke-width="3"/></g>
               <rect x="86" y="194" width="88" height="74" rx="34" fill="url(#gBodyFill)" stroke="currentColor" stroke-width="3"/>
               <rect id="badgeBg" x="111" y="220" width="38" height="25" rx="8"/>
               <text id="badgeText" x="130" y="238" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700">&gt;_</text>
@@ -791,6 +843,7 @@
     for (var i = 0; i < n; i++) spawnFloat('·', 0.35 + Math.random() * 0.3, 0.86 + Math.random() * 0.06, 'dust');
   }
   function startPhys() {
+    clearActs();
     petWrap.classList.add('air');
     if (physOn) return;
     physOn = true;
@@ -853,6 +906,7 @@
     }
   }
   function walkTo(target, onDone) {
+    clearActs();
     cancelWalk();
     petWrap.classList.remove('sliding');
     var from = pos.x, dist = target - from;
@@ -883,6 +937,7 @@
   }
   function clearEdgeTimer() { clearTimeout(edgeTimer); edgeTimer = null; }
   function dockEdge(side) {
+    clearActs();
     cancelWalk(); clearEdgeTimer();
     edge = side;
     pos.y = 0; pos.rot = 0;
@@ -1019,6 +1074,7 @@
   /* ================= 戳 ================= */
   function poke(zone) {
     if (!RESP[zone]) zone = 'body';
+    clearActs();
     cancelWalk();
     resetIdle();
     if (registerPoke()) {
@@ -1143,6 +1199,10 @@
     updateBond(1);
     beep(680, 0.06, 'triangle', 0.05);
   }
+  var ACTS = ['act-jump', 'act-spin', 'act-shake', 'act-dance', 'act-wave', 'act-chomp', 'act-tilt', 'act-heart'];
+  var actT = 0;
+  function clearActs() { for (var i = 0; i < ACTS.length; i++) petWrap.classList.remove(ACTS[i]); clearTimeout(actT); }
+  function runAct(cls, ms) { clearActs(); petWrap.classList.add(cls); actT = setTimeout(function () { petWrap.classList.remove(cls); }, ms); }
   function petAction(act, emo) {
     act = String(act || '').toLowerCase();
     var map = { jump: 'jump', hop: 'jump', bounce: 'jump', spin: 'spin', turn: 'spin', rotate: 'spin', walk: 'walk', wander: 'walk', peek: 'peek', dance: 'dance', shake: 'shake', angry: 'shake', headshake: 'shake', wave: 'wave', hello: 'wave', chomp: 'chomp', eat: 'chomp', bite: 'chomp', tilt: 'tilt', nod: 'tilt', squish: 'squish', wink: 'wink', spark: 'spark', love: 'heart', heart: 'heart', shy: 'heart', sleep: 'sleep', yawn: 'sleep', sleepy: 'sleep', pet: 'heart', pat: 'heart' };
@@ -1157,20 +1217,20 @@
       else if (emo === 'dizzy') a = 'shake';
       else a = 'tilt';
     }
-    if (a === 'jump') { retrigger(petInner, 'jump', 620); boing(0.6); spawnDust(2); }
-    else if (a === 'spin') { retrigger(petInner, 'spin', 760); beep(660, .08, 'triangle', .05); setTimeout(function () { beep(880, .1, 'triangle', .05); }, 120); }
+    if (a === 'jump') { runAct('act-jump', 680); boing(0.7); spawnDust(2); }
+    else if (a === 'spin') { runAct('act-spin', 780); beep(660, .08, 'triangle', .05); setTimeout(function () { beep(880, .1, 'triangle', .05); }, 120); }
     else if (a === 'walk') { var bb = bounds(); walkTo((Math.random() * 2 - 1) * bb.xMax * 0.8, null); }
     else if (a === 'peek') { dockEdge(Math.random() < 0.5 ? 'left' : 'right'); }
-    else if (a === 'dance') { retrigger(petInner, 'dance', 1000); beep(523, .08, 'triangle', .05); setTimeout(function () { beep(659, .08, 'triangle', .05); }, 150); setTimeout(function () { beep(784, .1, 'triangle', .05); }, 300); }
-    else if (a === 'shake') { retrigger(petInner, 'shake', 560); spawnFloat('💢', 0.72, 0.12, 'star'); beep(180, .1, 'square', .04); }
-    else if (a === 'wave') { retrigger(petInner, 'wave', 1400); spawnFloat('👋', 0.78, 0.16); beep(660, .07, 'triangle', .05); }
-    else if (a === 'chomp') { retrigger(petInner, 'chomp', 620); crunch(); spawnFloat('😋', 0.5, 0.14); }
-    else if (a === 'tilt') { retrigger(petInner, 'tilt', 660); }
+    else if (a === 'dance') { runAct('act-dance', 2200); beep(523, .08, 'triangle', .05); setTimeout(function () { beep(659, .08, 'triangle', .05); }, 150); setTimeout(function () { beep(784, .1, 'triangle', .05); }, 300); setTimeout(function () { beep(659, .08, 'triangle', .05); }, 450); }
+    else if (a === 'shake') { runAct('act-shake', 1000); spawnFloat('💢', 0.74, 0.1, 'star'); beep(180, .1, 'square', .04); }
+    else if (a === 'wave') { runAct('act-wave', 1400); spawnFloat('👋', 0.8, 0.14); beep(660, .07, 'triangle', .05); }
+    else if (a === 'chomp') { runAct('act-chomp', 1200); crunch(); spawnFloat('😋', 0.5, 0.12); }
+    else if (a === 'tilt') { runAct('act-tilt', 1000); }
     else if (a === 'squish') { retrigger(gHead, 'squish', 450); duangSquash(); }
     else if (a === 'wink') { retrigger(Math.random() < 0.5 ? eyeL : eyeR, 'wink', 420); }
     else if (a === 'spark') { retrigger(gAnt, 'wiggle', 520); retrigger(pet, 'spark-on', 420); }
-    else if (a === 'heart') { spawnFloat('♥', 0.4, 0.2, 'heart'); spawnFloat('♥', 0.6, 0.14, 'heart'); retrigger(petInner, 'jump', 620); }
-    else if (a === 'sleep') { setMood('sleepy', 3400); spawnFloat('💤', 0.6, 0.1, 'zzz'); }
+    else if (a === 'heart') { runAct('act-heart', 1300); spawnFloat('♥', 0.4, 0.2, 'heart'); spawnFloat('♥', 0.6, 0.14, 'heart'); }
+    else if (a === 'sleep') { clearActs(); setMood('sleepy', 3400); spawnFloat('💤', 0.6, 0.1, 'zzz'); }
   }
   function handleAIReply(content) {
     var data = null;
@@ -1188,9 +1248,38 @@
     speak(reply);
     spawnFloat('⚡', 0.5, 0.1, 'star');
   }
+  var CMDS = [
+    { re: /挥挥|挥手|招招手|打招呼|^(你好|嗨|hi|hello)/i, act: 'wave', emo: 'happy', line: '嘿嘿，你好呀～我在这里！' },
+    { re: /转圈|转个|旋转|转转/, act: 'spin', emo: 'happy', line: '看我看我，转圈圈～' },
+    { re: /跳舞|跳个舞|舞蹈|舞/, act: 'dance', emo: 'happy', line: '音乐在哪里～跳起来！' },
+    { re: /跳|蹦|跳跳/, act: 'jump', emo: 'happy', line: '嘿咻！看我跳一个！' },
+    { re: /走|溜达|散步|过去|过来/, act: 'walk', emo: 'neutral', line: '好，我走走看～' },
+    { re: /探头|偷看|躲起来|藏起来/, act: 'peek', emo: 'shy', line: '我先躲到边上，探头看看…' },
+    { re: /亲亲|抱抱|贴贴|喜欢|爱你|摸摸|摸头/, act: 'heart', emo: 'love', line: '唔…好害羞，但好开心～' },
+    { re: /生气|气死|讨厌|哼/, act: 'shake', emo: 'angry', line: '哼！我生气啦！' },
+    { re: /睡觉|晚安|困|睡吧/, act: 'sleep', emo: 'sleepy', line: '呼…那我睡一会儿…' },
+    { re: /吃|饿|投喂|算力|token/i, act: 'chomp', emo: 'happy', line: '啊呜啊呜…真香！' },
+    { re: /歪头|点头|卖萌/, act: 'tilt', emo: 'shy', line: '嗯？像这样吗～' }
+  ];
+  function tryCommand(text) {
+    for (var i = 0; i < CMDS.length; i++) {
+      if (CMDS[i].re.test(text)) {
+        var c = CMDS[i];
+        cancelWalk(); resetIdle(); clearTimeout(revertT);
+        setMood(c.emo, 2600);
+        petAction(c.act, c.emo);
+        updateBond(1);
+        say(c.line, 3000);
+        speak(c.line);
+        return true;
+      }
+    }
+    return false;
+  }
   function aiChat(text) {
     text = String(text || '').trim();
     if (!text) return;
+    if (tryCommand(text)) return;
     if (!AI.key) { offlineReply(text); return; }
     if (compute <= 0) { setMood('sleepy', 2500); say('算力用完啦…喂我点 Token 吧⚡', 2200); speak('算力用完啦，喂我点 token 吧'); return; }
     updateCompute(-1);
