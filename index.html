@@ -3,199 +3,1153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#fff1f6">
-<title>小ds · 看板郎</title>
+<meta name="theme-color" content="#dbe9ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>小ds · 桌宠</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; overflow: hidden;
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b0c9f5;
     font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
-  body { background: linear-gradient(160deg, #fff1f6 0%, #eef3ff 45%, #e3e8ff 100%); color: #3a3a5c; }
-  .bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
-  .bg::before { content: ""; position: absolute; width: 70vw; height: 70vw; max-width: 520px; max-height: 520px;
-    border-radius: 50%; left: -20vw; top: -12vw;
-    background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%); }
-  .bg::after { content: ""; position: absolute; width: 60vw; height: 60vw; max-width: 440px; max-height: 440px;
-    border-radius: 50%; right: -22vw; bottom: -10vw;
-    background: radial-gradient(circle, rgba(255,186,214,.55), rgba(255,186,214,0) 70%); }
-  .bg i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff;
-    box-shadow: 0 0 10px 2px rgba(255,255,255,.9); opacity: .8; animation: tw 2.6s ease-in-out infinite; }
-  .bg i:nth-child(1) { left: 14%; top: 16%; } .bg i:nth-child(2) { left: 78%; top: 12%; animation-delay: .6s; }
-  .bg i:nth-child(3) { left: 62%; top: 30%; animation-delay: 1.1s; width: 4px; height: 4px; }
-  .bg i:nth-child(4) { left: 24%; top: 42%; animation-delay: .3s; width: 4px; height: 4px; }
-  .bg i:nth-child(5) { left: 88%; top: 46%; animation-delay: 1.6s; }
-  .bg i:nth-child(6) { left: 8%; top: 66%; animation-delay: .9s; width: 4px; height: 4px; }
-  @keyframes tw { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
-  header { position: relative; z-index: 2; padding: 26px 22px 0; pointer-events: none; }
-  .kicker { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #c86a8f;
-    background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.95);
-    padding: 4px 11px; border-radius: 999px; box-shadow: 0 2px 8px rgba(200,120,160,.12); }
-  h1 { margin: 12px 0 6px; font-size: 27px; line-height: 1.25; letter-spacing: .5px; color: #38385a; }
-  h1 em { font-style: normal; color: #e26d98; }
-  .sub { margin: 0; font-size: 13px; color: #7b83a6; line-height: 1.65; max-width: 78%; }
-  .note { position: absolute; left: 16px; top: 36%; z-index: 1; writing-mode: vertical-rl;
-    font-size: 12px; letter-spacing: 5px; color: #c193a9; opacity: .75; user-select: none; }
-  footer { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 10px;
-    color: #9aa2c2; z-index: 3; padding: 0 14px; line-height: 1.5; pointer-events: none; }
-  #petWrap { position: fixed; right: 0; bottom: 0; z-index: 10; touch-action: none; user-select: none;
-    -webkit-user-select: none; cursor: grab; }
-  #petWrap:active { cursor: grabbing; }
-  #cv { display: block; }
-  #bubble { position: absolute; left: 50%; top: -8px; transform: translate(-50%, -100%) scale(.85);
-    opacity: 0; pointer-events: none; background: #fff; color: #33456b; font-size: 13px; font-weight: 600;
-    padding: 8px 13px; border-radius: 15px; border: 1.5px solid #f3d3e2; box-shadow: 0 8px 20px rgba(160,110,140,.2);
-    max-width: 74vw; text-align: center; line-height: 1.35; white-space: nowrap; z-index: 11;
-    transition: opacity .2s ease, transform .24s cubic-bezier(.34,1.56,.64,1); }
-  #bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 11px; height: 11px;
-    background: #fff; border-right: 1.5px solid #f3d3e2; border-bottom: 1.5px solid #f3d3e2;
-    transform: translateX(-50%) rotate(45deg); }
-  #bubble.show { opacity: 1; transform: translate(-50%, -100%) scale(1); }
-  #dbg { position: fixed; left: 4px; top: 4px; z-index: 99999; color: #c00; background: rgba(255,255,255,.92);
-    font-size: 9px; max-width: 96vw; max-height: 45vh; overflow: auto; margin: 0; padding: 2px; white-space: pre-wrap; }
-  @media (max-width: 480px) { header { padding: 20px 16px 0; } h1 { font-size: 23px; } .sub { max-width: 62%; font-size: 12px; } .note { display: none; } footer { font-size: 9px; } }
+  body { display: flex; justify-content: center; }
+  #app { position: relative; width: 100%; max-width: 520px; height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column; overflow: hidden; color: var(--ink, #2c3a5e); --ink: #2c3a5e; --ink2: #6b7ea6;
+    background: radial-gradient(120% 80% at 50% 0%, #eef5ff 0%, #dbe9ff 42%, #c3d8ff 78%, #aec8f5 100%);
+    transition: background .8s; }
+  #app::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s; z-index: 0;
+    background-image:
+      radial-gradient(2px 2px at 12% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 28% 8%, #fff, transparent),
+      radial-gradient(2px 2px at 45% 16%, #fff, transparent), radial-gradient(1.5px 1.5px at 63% 9%, #fff, transparent),
+      radial-gradient(2px 2px at 80% 18%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 7%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 18% 30%, #fff, transparent), radial-gradient(2px 2px at 72% 28%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 36% 24%, #fff, transparent); }
+  #app.t-night::before { opacity: .85; }
+  #app.t-dawn { background: radial-gradient(120% 80% at 50% 0%, #fff4ea 0%, #ffdcc9 42%, #f6b8cb 78%, #b79be0 100%); }
+  #app.t-day { background: radial-gradient(120% 80% at 50% 0%, #eef5ff 0%, #dbe9ff 42%, #c3d8ff 78%, #aec8f5 100%); }
+  #app.t-dusk { background: radial-gradient(120% 80% at 50% 0%, #ffe9d6 0%, #ffc7a6 40%, #e59cc1 75%, #8f7bd8 100%); }
+  #app.t-night { background: radial-gradient(120% 80% at 50% 0%, #1b2246 0%, #232b57 45%, #2d3878 80%, #3a4a90 100%); --ink: #e9eeff; --ink2: #b3bfe8; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 4px; z-index: 5; }
+  .title { font-weight: 800; font-size: 18px; letter-spacing: .5px; color: var(--ink, #2c3a5e); }
+  .title span { font-weight: 500; font-size: 11px; color: var(--ink2, #6b7ea6); margin-left: 5px; }
+  .hud { display: flex; align-items: center; gap: 8px; }
+  .meter { display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,.72);
+    border: 1px solid rgba(255,255,255,.95); border-radius: 999px; padding: 4px 10px;
+    font-size: 12px; color: #3a4c74; font-weight: 700; box-shadow: 0 2px 8px rgba(70,100,160,.12); }
+  .meter .heart { color: #ff6f96; font-size: 14px; display: inline-block; transition: transform .2s cubic-bezier(.34,1.56,.64,1); }
+  .meter.pop .heart { transform: scale(1.5); }
+  #rank { color: #7a8bb0; font-weight: 500; margin-left: 1px; }
+  #soundBtn, #fsBtn { border: none; background: rgba(255,255,255,.72); width: 32px; height: 32px; border-radius: 50%;
+    font-size: 15px; cursor: pointer; box-shadow: 0 2px 8px rgba(70,100,160,.12); padding: 0; color: #3a4c74; }
+  #stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; z-index: 1;
+    touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }
+  #stage::before { content: ""; position: absolute; width: 78vw; height: 78vw; max-width: 440px; max-height: 440px;
+    border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.9), rgba(255,255,255,0) 68%);
+    top: 6%; left: -22%; pointer-events: none; }
+  #stage::after { content: ""; position: absolute; width: 60vw; height: 60vw; max-width: 360px; max-height: 360px;
+    border-radius: 50%; background: radial-gradient(circle at 60% 50%, rgba(180,214,255,.55), rgba(180,214,255,0) 70%);
+    bottom: 2%; right: -18%; pointer-events: none; }
+  #bubble { position: absolute; left: 50%; top: 4%; transform: translateX(-50%) translateY(8px) scale(.8);
+    opacity: 0; pointer-events: none; background: #fff; color: #33456b; font-size: 14px; font-weight: 600;
+    padding: 9px 15px; border-radius: 18px; border: 2px solid #c9dcff; box-shadow: 0 8px 20px rgba(80,110,170,.2);
+    max-width: 72%; text-align: center; line-height: 1.35; z-index: 6;
+    transition: opacity .16s ease, transform .22s cubic-bezier(.34,1.56,.64,1); }
+  #bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px;
+    background: #fff; border-right: 2px solid #c9dcff; border-bottom: 2px solid #c9dcff;
+    transform: translateX(-50%) rotate(45deg); border-radius: 0 0 3px 0; }
+  #bubble.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  #shadow { position: absolute; left: 50%; bottom: 11%; width: min(24vw, 100px); height: 14px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(60,90,150,.36), rgba(60,90,150,0) 70%); filter: blur(3px);
+    pointer-events: none; z-index: 2; transform: translate(-50%, 0); will-change: transform, opacity; }
+  #petWrap { position: absolute; left: 50%; bottom: 12%; width: min(48vw, 200px); aspect-ratio: 260 / 300;
+    transform-origin: 50% 100%; z-index: 3; will-change: transform; touch-action: none; }
+  #petInner { width: 100%; height: 100%; transform-origin: 50% 100%; }
+  .walking #petInner { animation: waddle .4s ease-in-out infinite; }
+  @keyframes waddle { 0%, 100% { transform: rotate(-3.5deg) translateY(0); } 50% { transform: rotate(3.5deg) translateY(-3px); } }
+  .air #petInner { animation: flail .32s ease-in-out infinite; }
+  @keyframes flail { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+  #pet { width: 100%; height: 100%; display: block; overflow: visible; cursor: pointer; color: var(--skin-line, #5b79a8);
+    transform-origin: 50% 96%; animation: breathe 3.4s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.016); } }
+  /* 换装配色 */
+  #gBodyFill .s0 { stop-color: var(--skin-body0, #f7fbff); }
+  #gBodyFill .s1 { stop-color: var(--skin-body1, #c9e0ff); }
+  #gHeadFill .s0 { stop-color: var(--skin-head0, #ffffff); }
+  #gHeadFill .s1 { stop-color: var(--skin-head1, #d3e6ff); }
+  #antGlow, #antBall { fill: var(--skin-accent, #7fe3ff); }
+  #badgeBg { fill: var(--skin-badge, #33456b); }
+  #badgeText { fill: var(--skin-badgeText, #8be9ff); }
+  /* 视差层 */
+  #gBodyWrap, #gHeadWrap { transition: transform .16s ease-out; }
+  #gBodyWrap { transform: translate(calc(var(--nx, 0) * 3px), calc(var(--ny, 0) * 2px)); }
+  #gHeadWrap { transform: translate(calc(var(--nx, 0) * 7px), calc(var(--ny, 0) * 5px)) rotate(calc(var(--nx, 0) * 3deg));
+    transform-origin: 130px 205px; }
+  #gFace { transform: translate(calc(var(--nx, 0) * 4px), calc(var(--ny, 0) * 4px)); transition: transform .12s ease-out; }
+  #gTilt { transform-box: fill-box; transform-origin: 50% 92%; }
+  .mood-dizzy #gTilt { animation: dizzyRock .8s ease-in-out infinite; }
+  @keyframes dizzyRock { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  #gHead { transform-box: fill-box; transform-origin: 50% 100%; }
+  #gHead.squish { animation: squish .42s cubic-bezier(.3,1.4,.6,1); }
+  @keyframes squish { 0% { transform: scale(1,1); } 30% { transform: scale(1.08,.88); } 60% { transform: scale(.96,1.05); } 100% { transform: scale(1,1); } }
+  #gBody { transform-box: fill-box; transform-origin: 50% 100%; }
+  #gBody.bounce { animation: bounce .5s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes bounce { 0% { transform: translateY(0) scale(1,1); } 30% { transform: translateY(-18px) scale(.95,1.06); }
+    60% { transform: translateY(0) scale(1.06,.92); } 80% { transform: translateY(-6px) scale(.99,1.02); } 100% { transform: translateY(0) scale(1,1); } }
+  #gAnt { transform-box: fill-box; transform-origin: 50% 100%; }
+  #gAnt.wiggle { animation: antWig .5s ease; }
+  @keyframes antWig { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(16deg); } 50% { transform: rotate(-12deg); } 75% { transform: rotate(8deg); } }
+  #antGlow { opacity: .28; transform-box: fill-box; transform-origin: center; animation: glowPulse 1.8s ease-in-out infinite; }
+  @keyframes glowPulse { 0%, 100% { opacity: .2; transform: scale(.9); } 50% { opacity: .5; transform: scale(1.25); } }
+  .mood-sleepy #antGlow { opacity: .12; animation: none; }
+  /* 五官 */
+  .eye .ball, .eye .hi { transform-box: fill-box; transform-origin: center; transition: transform .09s ease, opacity .09s; }
+  .eye .ball { fill: var(--skin-ink, #33456b); }
+  .eye .hi { fill: #fff; }
+  .eye .happy, .eye .closed { fill: none; stroke: var(--skin-ink, #33456b); stroke-width: 5; stroke-linecap: round; display: none; }
+  .eye .x { stroke: var(--skin-ink, #33456b); stroke-width: 5; stroke-linecap: round; display: none; }
+  .mood-happy .eye .ball, .mood-happy .eye .hi, .mood-love .eye .ball, .mood-love .eye .hi,
+  .mood-sleepy .eye .ball, .mood-sleepy .eye .hi, .mood-dizzy .eye .ball, .mood-dizzy .eye .hi { display: none; }
+  .mood-happy .eye .happy, .mood-love .eye .happy { display: block; }
+  .mood-sleepy .eye .closed { display: block; }
+  .mood-dizzy .eye .x { display: block; }
+  .mood-happy .eye.wink .happy, .mood-love .eye.wink .happy { opacity: 0; }
+  .eye.wink .ball { transform: scaleY(.08); }
+  .eye.wink .hi { opacity: 0; }
+  .blink .eye .ball { transform: scaleY(.08); }
+  .blink .eye .hi { opacity: 0; }
+  .blush { fill: #ff9db6; opacity: 0; transition: opacity .25s; }
+  .mood-happy .blush, .mood-love .blush { opacity: .55; }
+  .mood-shy .blush { opacity: .9; }
+  .brow { stroke: var(--skin-ink, #33456b); stroke-width: 5; stroke-linecap: round; display: none; }
+  .mood-angry .brow { display: block; }
+  #mouth { fill: none; stroke: var(--skin-ink, #33456b); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+  #mouth.fill { fill: var(--skin-ink, #33456b); }
+  #spark { display: none; stroke: #ffd75e; stroke-width: 4; stroke-linecap: round; fill: none; filter: drop-shadow(0 0 6px #ffd75e); }
+  .spark-on #spark { display: block; animation: sparkFlash .4s ease-out; }
+  @keyframes sparkFlash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+  .hit { fill: #000; fill-opacity: 0; pointer-events: all; }
+  /* 漂浮特效 & 食物 */
+  .float { position: absolute; pointer-events: none; font-size: 18px; font-weight: 700; z-index: 4;
+    transform: translate(-50%, 0); animation: rise 1.25s ease-out forwards; will-change: transform, opacity; }
+  .float.heart { color: #ff6f96; font-size: 20px; }
+  .float.zzz { color: #6f8fd0; font-style: italic; font-family: Georgia, serif; }
+  .float.star { color: #f5b93c; font-size: 20px; }
+  @keyframes rise { 0% { opacity: 0; transform: translate(-50%, 0) scale(.5); }
+    15% { opacity: 1; transform: translate(-50%, -8px) scale(1.12); }
+    100% { opacity: 0; transform: translate(-50%, -72px) scale(.9) rotate(var(--r, 0deg)); } }
+  .foodFly { position: absolute; z-index: 7; font-size: 24px; pointer-events: none; transform: translate(-50%, -50%);
+    transition: left .46s cubic-bezier(.4,0,.6,1), top .46s cubic-bezier(.5,-.4,.6,1); }
+  /* 侧边按钮 / 食物栏 */
+  .sideBtns { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 8px; z-index: 7; }
+  .sideBtns button { width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.78);
+    font-size: 17px; cursor: pointer; box-shadow: 0 2px 8px rgba(70,100,160,.16); padding: 0; }
+  #foodBar { position: absolute; left: 12px; bottom: 38px; display: flex; gap: 6px; z-index: 7; }
+  .food { width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.8);
+    font-size: 18px; cursor: pointer; box-shadow: 0 2px 8px rgba(70,100,160,.16); padding: 0; }
+  .food:active { transform: scale(.9); }
+  /* 面板 & 换装托盘 */
+  .panel { position: absolute; left: 10px; top: 62px; width: 206px; padding: 12px 14px; border-radius: 18px;
+    background: rgba(255,255,255,.94); box-shadow: 0 10px 26px rgba(70,100,160,.25); z-index: 8; color: #33456b;
+    opacity: 0; transform: translateY(-8px) scale(.96); transform-origin: top left; pointer-events: none;
+    transition: opacity .16s, transform .2s; }
+  .panel.open { opacity: 1; transform: none; pointer-events: auto; }
+  .pTime { font-size: 24px; font-weight: 800; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
+  .pSub { font-size: 11px; color: #6b7ea6; margin: 2px 0 8px; }
+  .pWeather { font-size: 13px; font-weight: 600; padding: 6px 8px; border-radius: 10px; background: #eef4ff; margin-bottom: 8px; cursor: pointer; }
+  #noteInput { width: 100%; border: 1.5px solid #d5e3ff; border-radius: 10px; padding: 7px 9px; font-size: 12px;
+    font-family: inherit; color: #33456b; background: #fff; outline: none; }
+  #noteInput:focus { border-color: #8fb4ff; }
+  .tray { position: absolute; left: 50%; bottom: 84px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+    display: flex; gap: 8px; padding: 10px; border-radius: 18px; background: rgba(255,255,255,.94);
+    box-shadow: 0 10px 26px rgba(70,100,160,.25); z-index: 8; white-space: nowrap;
+    transition: opacity .18s, transform .22s cubic-bezier(.34,1.56,.64,1); }
+  .tray.open { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .skinCard { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 66px; padding: 8px 4px;
+    border-radius: 14px; border: 2px solid transparent; background: #f3f7ff; font-family: inherit; color: #3a4c74; cursor: pointer; }
+  .skinCard.active { border-color: #7fb0ff; background: #e8f2ff; }
+  .skinCard.locked { opacity: .62; }
+  .skinCard .sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); box-shadow: 0 2px 6px rgba(70,100,160,.25); }
+  .skinCard .sn { font-size: 11px; font-weight: 700; }
+  .skinCard .sl { font-size: 10px; color: #7a8bb0; }
+  #hint { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: var(--ink2, #5d73a0); background: rgba(255,255,255,.6); padding: 5px 12px; border-radius: 999px;
+    white-space: nowrap; width: max-content; max-width: 94%; overflow: hidden; text-overflow: ellipsis;
+    z-index: 5; pointer-events: none; }
+
+  /* ===== 桌面悬浮模式 ===== */
+  html.desktop, html.desktop body { background: transparent !important; }
+  html.desktop #app { background: transparent !important; max-width: none; }
+  html.desktop #app::before, html.desktop #stage::before, html.desktop #stage::after { display: none !important; }
+  html.desktop header, html.desktop .sideBtns, html.desktop #foodBar, html.desktop #panel, html.desktop #skinTray, html.desktop #hint { display: none !important; }
+  html.desktop #stage { overflow: visible; }
+  html.desktop #bubble { top: 0; font-size: 12px; padding: 5px 10px; border-width: 1.5px; max-width: 96%; border-radius: 14px; }
+  html.desktop #bubble::after { width: 9px; height: 9px; bottom: -6px; }
+  html.desktop #petWrap { width: 84%; bottom: 2%; }
+  html.desktop #shadow { bottom: 1.5%; width: 44%; }
+  #deskClose { display: none; position: absolute; right: 2px; top: 2px; width: 26px; height: 26px; border-radius: 50%;
+    border: none; background: rgba(50,70,110,.55); color: #fff; font-size: 13px; line-height: 26px; text-align: center;
+    z-index: 20; cursor: pointer; padding: 0; }
+  html.desktop #deskClose { display: block; }
 </style>
 </head>
 <body>
-<div class="bg"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<header>
-  <span class="kicker">LIVE2D · 看板郎</span>
-  <h1>你的看板郎 <em>小ds</em></h1>
-  <p class="sub">戳一戳他 · 按住可以拖到别处 · 眼睛会跟着你转～</p>
-</header>
-<div class="note">摸鱼也要有帅哥陪</div>
+<div id="app" class="t-day">
+  <header>
+    <div class="title">小ds<span>· 桌宠</span></div>
+    <div class="hud">
+      <div class="meter" id="meter"><span class="heart">♥</span><span id="bond">0</span><span id="rank">陌生人</span></div>
+      <button id="desktopBtn" aria-label="去桌面">🖥</button>
+      <button id="soundBtn" aria-label="声音开关">🔊</button>
+      <button id="fsBtn" aria-label="全屏">⛶</button>
+    </div>
+  </header>
 
-<div id="petWrap">
-  <div id="bubble">欢迎光临～我是小ds。</div>
-  <canvas id="cv"></canvas>
+  <main id="stage">
+    <div id="bubble">戳戳我试试～</div>
+    <button id="deskClose" aria-label="关闭桌宠">✕</button>
+    <div id="shadow"></div>
+
+    <div id="petWrap">
+      <div id="petInner">
+        <svg id="pet" viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg" aria-label="小ds">
+          <defs>
+            <linearGradient id="gBodyFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f7fbff" class="s0"/>
+              <stop offset="1" stop-color="#c9e0ff" class="s1"/>
+            </linearGradient>
+            <linearGradient id="gHeadFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff" class="s0"/>
+              <stop offset="1" stop-color="#d3e6ff" class="s1"/>
+            </linearGradient>
+            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#4a6fa5" flood-opacity="0.22"/>
+            </filter>
+          </defs>
+
+          <g id="gBodyWrap">
+            <g id="gBody">
+              <ellipse cx="72" cy="226" rx="13" ry="22" transform="rotate(20 72 226)" fill="url(#gHeadFill)" stroke="currentColor" stroke-width="3"/>
+              <ellipse cx="188" cy="226" rx="13" ry="22" transform="rotate(-20 188 226)" fill="url(#gHeadFill)" stroke="currentColor" stroke-width="3"/>
+              <rect x="86" y="194" width="88" height="74" rx="34" fill="url(#gBodyFill)" stroke="currentColor" stroke-width="3"/>
+              <rect id="badgeBg" x="111" y="220" width="38" height="25" rx="8"/>
+              <text id="badgeText" x="130" y="238" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700">&gt;_</text>
+            </g>
+          </g>
+
+          <g id="gHeadWrap">
+            <g id="gTilt">
+              <g id="gAnt">
+                <circle id="antGlow" cx="130" cy="44" r="20"/>
+                <line x1="130" y1="86" x2="130" y2="56" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                <circle id="antBall" cx="130" cy="44" r="10" stroke="currentColor" stroke-width="3"/>
+              </g>
+              <g id="gHead">
+                <rect x="42" y="72" width="176" height="136" rx="60" fill="url(#gHeadFill)" stroke="currentColor" stroke-width="3" filter="url(#soft)"/>
+                <ellipse cx="98" cy="98" rx="36" ry="13" transform="rotate(-10 98 98)" fill="#fff" opacity="0.75"/>
+                <g id="gFace">
+                  <ellipse class="blush" cx="72" cy="163" rx="14" ry="7"/>
+                  <ellipse class="blush" cx="188" cy="163" rx="14" ry="7"/>
+                  <g id="eyeL" class="eye">
+                    <circle class="ball" cx="100" cy="134" r="15"/>
+                    <circle class="hi" cx="95" cy="128" r="5"/>
+                    <path class="happy" d="M85 137 Q100 116 115 137"/>
+                    <path class="closed" d="M86 133 Q100 144 114 133"/>
+                    <g class="x"><line x1="89" y1="123" x2="111" y2="145"/><line x1="111" y1="123" x2="89" y2="145"/></g>
+                  </g>
+                  <g id="eyeR" class="eye">
+                    <circle class="ball" cx="160" cy="134" r="15"/>
+                    <circle class="hi" cx="155" cy="128" r="5"/>
+                    <path class="happy" d="M145 137 Q160 116 175 137"/>
+                    <path class="closed" d="M146 133 Q160 144 174 133"/>
+                    <g class="x"><line x1="149" y1="123" x2="171" y2="145"/><line x1="171" y1="123" x2="149" y2="145"/></g>
+                  </g>
+                  <line class="brow browL" x1="82" y1="112" x2="114" y2="122"/>
+                  <line class="brow browR" x1="178" y1="112" x2="146" y2="122"/>
+                  <path id="mouth" d="M114 168 Q130 180 146 168"/>
+                </g>
+              </g>
+              <g id="spark">
+                <path d="M130 24 v-12"/>
+                <path d="M106 34 l-11 -8"/>
+                <path d="M154 34 l11 -8"/>
+                <path d="M108 58 l-12 3"/>
+                <path d="M152 58 l12 3"/>
+              </g>
+            </g>
+          </g>
+
+          <rect class="hit" data-zone="antenna" x="98" y="20" width="64" height="60" rx="22"/>
+          <rect class="hit" data-zone="body" x="62" y="192" width="136" height="90" rx="36"/>
+          <rect class="hit" data-zone="head" x="42" y="72" width="176" height="136" rx="60"/>
+          <circle class="hit" data-zone="eye" cx="100" cy="134" r="19"/>
+          <circle class="hit" data-zone="eye" cx="160" cy="134" r="19"/>
+          <circle class="hit" data-zone="cheek" cx="72" cy="163" r="16"/>
+          <circle class="hit" data-zone="cheek" cx="188" cy="163" r="16"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="sideBtns">
+      <button id="skinBtn" aria-label="换装">👕</button>
+      <button id="widgetBtn" aria-label="挂件">📅</button>
+    </div>
+
+    <div id="foodBar">
+      <button class="food" data-food="🍎" aria-label="苹果">🍎</button>
+      <button class="food" data-food="🍰" aria-label="蛋糕">🍰</button>
+      <button class="food" data-food="🍓" aria-label="草莓">🍓</button>
+      <button class="food" data-food="🍬" aria-label="糖果">🍬</button>
+    </div>
+
+    <div id="panel" class="panel">
+      <div class="pTime" id="pTime">--:--:--</div>
+      <div class="pSub" id="pSub">--</div>
+      <div class="pWeather" id="pWeather">☁ 点我获取天气…</div>
+      <input id="noteInput" placeholder="写点便签…" maxlength="60" autocomplete="off">
+    </div>
+
+    <div id="skinTray" class="tray"></div>
+
+    <div id="hint">戳我 · 长按摸头 · 拖动/扔 · 喂食 ｜ 换装 · 挂件</div>
+  </main>
 </div>
 
-<footer>模型：Live2D 官方免费示例「Natori」© Live2D Inc.（Free Material License）<br>引擎：pixi-live2d-display / PixiJS（MIT）· Live2D Cubism Core</footer>
-
-<script>
-window.__dbg = [];
-function dbg(m) {
-  window.__dbg.push(String(m));
-  if (!/[?&]debug=1/.test(location.search)) return;
-  var el = document.getElementById('dbg');
-  if (!el) { el = document.createElement('pre'); el.id = 'dbg'; document.body.appendChild(el); }
-  el.textContent = window.__dbg.slice(-14).join('\n');
-}
-window.addEventListener('error', function (e) { dbg('ERR:' + (e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')); });
-window.addEventListener('unhandledrejection', function (e) { dbg('REJ:' + (e.reason && (e.reason.message || e.reason))); });
-</script>
-<script src="lib/pixi.min.js"></script>
-<script src="lib/live2dcubismcore.min.js"></script>
-<script src="lib/cubism4.min.js"></script>
 <script>
 (function () {
-  var wrap = document.getElementById('petWrap');
-  var canvas = document.getElementById('cv');
-  var bubble = document.getElementById('bubble');
-  var small = window.innerWidth < 560;
-  var W = small ? Math.round(Math.min(window.innerWidth * 0.98, 520)) : 470;
-  var H = small ? Math.round(Math.min(window.innerHeight * 0.72, 620)) : 640;
-  wrap.style.width = W + 'px';
-  wrap.style.height = H + 'px';
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var app = $('#app'), stage = $('#stage'), petWrap = $('#petWrap'), pet = $('#pet'), bubble = $('#bubble');
+  var shadow = $('#shadow'), gHead = $('#gHead'), gBody = $('#gBody'), gAnt = $('#gAnt'), eyeL = $('#eyeL'), eyeR = $('#eyeR');
+  var mouthEl = $('#mouth'), bondEl = $('#bond'), rankEl = $('#rank'), meterEl = $('#meter');
+  var soundBtn = $('#soundBtn'), fsBtn = $('#fsBtn'), skinBtn = $('#skinBtn'), widgetBtn = $('#widgetBtn');
+  var desktopBtn = $('#desktopBtn'), deskClose = $('#deskClose');
+  var DESKTOP = /[?&]desktop=1/.test(location.search);
+  var hasNative = !!(window.PetNative);
+  if (DESKTOP) document.documentElement.classList.add('desktop');
+  if (hasNative && !DESKTOP) desktopBtn.style.display = 'block';
+  desktopBtn.addEventListener('click', function () { try { window.PetNative.toDesktop(); } catch (e) {} });
+  deskClose.addEventListener('click', function () { try { window.PetNative.closeOverlay(); } catch (e) {} });
+  var panel = $('#panel'), skinTray = $('#skinTray'), pTime = $('#pTime'), pSub = $('#pSub'), pWeather = $('#pWeather'), noteInput = $('#noteInput');
+  var foodBar = $('#foodBar');
 
-  var app = new PIXI.Application({
-    view: canvas, width: W, height: H, backgroundAlpha: 0, antialias: true,
-    resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true
-  });
+  var userInteracted = false;
+  window.addEventListener('pointerdown', function () { userInteracted = true; }, true);
 
-  var model = null;
-  var sayT = 0, exprT = 0, lastReaction = 0;
-  var LINES = ['记得喝水呀，姐姐～', '别一直盯着我看啦…会害羞的。', '累了的话，就戳戳我休息一下。', '你在忙什么呀？', '摸鱼时间到～', '要不要一起发呆？', '今天也要开心哦！', '我就在右下角陪着你。'];
-  var CLICK_LINES = ['呜…别戳那里啦！', '嘿嘿…有点痒～', '再戳就要害羞了…', '嗯？想我了？', '喂…看够了吗？', '哼，只准戳一下下。', '姐姐的手好暖…', '啊、别突然碰我…'];
-  var EXPR = [1, 4, 5, 1, 4, 0, 3];
-  var EXPR_NAME = ['angry', 'blushing', 'normal', 'sad', 'smile', 'surprised'];
-
-  function say(text, ms) {
-    bubble.textContent = text;
-    bubble.classList.remove('show');
-    void bubble.offsetWidth;
-    bubble.classList.add('show');
-    clearTimeout(sayT);
-    sayT = setTimeout(function () { bubble.classList.remove('show'); }, ms || 3600);
-  }
-
-  function react() {
-    if (!model) return;
-    var now = Date.now();
-    if (now - lastReaction < 250) return;
-    lastReaction = now;
-    say(CLICK_LINES[Math.floor(Math.random() * CLICK_LINES.length)], 3200);
+  /* ================= 声音 ================= */
+  var audioOn = true, actx = null;
+  function beep(freq, dur, type, vol) {
+    if (!audioOn) return;
+    dur = dur || 0.07; type = type || 'sine'; vol = vol || 0.06;
     try {
-      var e = EXPR[Math.floor(Math.random() * EXPR.length)];
-      model.expression(e);
-      clearTimeout(exprT);
-      exprT = setTimeout(function () { if (model) model.expression(2); }, 3400);
-    } catch (err) { dbg('expr=' + err); }
-    try { model.motion('TapBody', Math.floor(Math.random() * 5)); } catch (err) { dbg('motion=' + err); }
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = actx || new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var t = actx.currentTime;
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function noiseBurst(dur, vol, cutoff) {
+    if (!audioOn || !userInteracted) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = actx || new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var len = Math.floor(actx.sampleRate * dur);
+      var buf = actx.createBuffer(1, len, actx.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = actx.createBufferSource(); src.buffer = buf;
+      var f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff || 1200;
+      var g = actx.createGain(); g.gain.value = vol || 0.08;
+      src.connect(f); f.connect(g); g.connect(actx.destination);
+      src.start();
+    } catch (e) {}
+  }
+  var ZONE_NOTES = {
+    head: [440, 587, 'triangle'], eye: [660, 880, 'sine'], cheek: [523, 659, 'triangle'],
+    antenna: [196, 110, 'sawtooth'], body: [330, 494, 'triangle']
+  };
+  function playZoneSound(zone) {
+    var n = ZONE_NOTES[zone] || ZONE_NOTES.body;
+    beep(n[0], 0.06, n[2], 0.07);
+    setTimeout(function () { beep(n[1], 0.08, n[2], 0.06); }, 65);
+  }
+  var SCALE = [523.25, 587.33, 659.25, 783.99, 880];
+  function voiceBlip(text, mood) {
+    if (!audioOn || !userInteracted) return;
+    var shift = 1;
+    if (mood === 'happy' || mood === 'love') shift = 1.12;
+    else if (mood === 'shy') shift = 1.06;
+    else if (mood === 'angry') shift = 0.9;
+    else if (mood === 'sleepy') shift = 0.8;
+    else if (mood === 'dizzy') shift = 0.85;
+    var n = clamp(Math.ceil(text.length / 5), 2, 6);
+    for (var i = 0; i < n; i++) {
+      (function (i) {
+        setTimeout(function () {
+          beep(SCALE[Math.floor(Math.random() * SCALE.length)] * shift, 0.05, 'triangle', 0.022);
+        }, i * 55);
+      })(i);
+    }
+  }
+  function crunch() { noiseBurst(0.07, 0.12, 1800); setTimeout(function () { noiseBurst(0.06, 0.1, 1400); }, 90); }
+  function thud(v) { beep(90 + Math.random() * 30, 0.12, 'sine', 0.1); noiseBurst(0.06, 0.05, 300); }
+  function whoosh() { noiseBurst(0.16, 0.05, 700); }
+  function levelup() {
+    var notes = [523, 659, 784, 1046];
+    for (var i = 0; i < notes.length; i++) {
+      (function (i) { setTimeout(function () { beep(notes[i], 0.12, 'triangle', 0.07); }, i * 90); })(i);
+    }
+  }
+  soundBtn.addEventListener('click', function () {
+    audioOn = !audioOn;
+    soundBtn.textContent = audioOn ? '🔊' : '🔇';
+    if (audioOn) beep(660, 0.06);
+  });
+
+  /* ================= 气泡 ================= */
+  var bubbleTimer = null, curMood = 'neutral';
+  function say(text, ms) {
+    if (ms === undefined) ms = 2200;
+    bubble.textContent = text;
+    bubble.classList.remove('show'); void bubble.offsetWidth; bubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    if (ms > 0) bubbleTimer = setTimeout(function () { bubble.classList.remove('show'); }, ms);
+    voiceBlip(text, curMood);
   }
 
-  PIXI.live2d.Live2DModel.from('models/Natori/Natori.model3.json', { autoUpdate: true }).then(function (m) {
-    model = m;
-    model.anchor.set(0.5, 1);
-    app.stage.addChild(model);
-    model.scale.set(1);
-    var s = Math.min(W / model.width, H / model.height) * 0.98;
-    model.scale.set(s);
-    model.x = W / 2;
-    model.y = H;
-    dbg('LOADED ' + Math.round(model.width) + 'x' + Math.round(model.height));
-    setTimeout(function () { say('欢迎光临～我是小ds，你的看板郎。', 3800); }, 500);
-    setInterval(function () {
-      if (wrap.matches(':active')) return;
-      if (bubble.classList.contains('show') && bubble.textContent !== '') return;
-      say(LINES[Math.floor(Math.random() * LINES.length)], 3600);
-    }, 6500);
-  }).catch(function (e) {
-    dbg('LOADFAIL ' + (e && (e.message || e)));
-    say('加载失败了…刷新试试～', 4000);
+  /* ================= 表情 ================= */
+  var MOUTH = {
+    smile: { d: 'M114 168 Q130 180 146 168' },
+    cat:   { d: 'M113 169 Q121 180 130 170 Q139 180 147 169' },
+    open:  { d: 'M117 165 Q130 160 143 165 Q143 184 130 184 Q117 184 117 165 Z', fill: true },
+    o:     { d: 'M123 166 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0', fill: true },
+    flat:  { d: 'M120 170 H140' },
+    wavy:  { d: 'M112 171 Q118 164 124 171 Q130 164 136 171 Q142 164 148 171' },
+    tiny:  { d: 'M125 170 Q130 174 135 170' }
+  };
+  var MOOD_MOUTH = { neutral: 'smile', happy: 'cat', shy: 'tiny', surprised: 'o', angry: 'wavy', dizzy: 'wavy', sleepy: 'tiny', love: 'cat' };
+  var MOODS = ['neutral', 'happy', 'shy', 'surprised', 'angry', 'dizzy', 'sleepy', 'love'];
+  var sleeping = false, petting = false, revertT = null, idleT = null, zzzT = null;
+  function setMood(m, revertMs) {
+    curMood = m;
+    for (var i = 0; i < MOODS.length; i++) pet.classList.remove('mood-' + MOODS[i]);
+    pet.classList.add('mood-' + m);
+    var mo = MOUTH[MOOD_MOUTH[m] || 'smile'];
+    mouthEl.setAttribute('d', mo.d);
+    mouthEl.classList.toggle('fill', !!mo.fill);
+    clearTimeout(revertT);
+    if (revertMs && revertMs > 0) {
+      revertT = setTimeout(function () {
+        if (sleeping) setMood('sleepy'); else setMood('neutral');
+      }, revertMs);
+    }
+  }
+
+  /* ================= 特效 ================= */
+  function petPoint(rx, ry) {
+    var s = stage.getBoundingClientRect(), p = petWrap.getBoundingClientRect();
+    return { x: p.left - s.left + p.width * rx, y: p.top - s.top + p.height * ry };
+  }
+  function spawnFloat(ch, rx, ry, cls) {
+    if (rx === undefined) rx = 0.5 + (Math.random() - 0.5) * 0.5;
+    if (ry === undefined) ry = 0.18 + Math.random() * 0.12;
+    var p = petPoint(rx, ry);
+    var el = document.createElement('span');
+    el.className = 'float' + (cls ? ' ' + cls : '');
+    el.textContent = ch;
+    el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+    el.style.setProperty('--r', (Math.random() * 44 - 22).toFixed(0) + 'deg');
+    stage.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1300);
+  }
+  function retrigger(el, cls, ms) {
+    el.classList.remove(cls);
+    void el.getBoundingClientRect();
+    el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, ms);
+  }
+  function playFx(fx) {
+    if (fx === 'squish') retrigger(gHead, 'squish', 450);
+    else if (fx === 'bounce') retrigger(gBody, 'bounce', 520);
+    else if (fx === 'wink') retrigger(Math.random() < 0.5 ? eyeL : eyeR, 'wink', 420);
+    else if (fx === 'spark') {
+      retrigger(gAnt, 'wiggle', 520);
+      retrigger(pet, 'spark-on', 420);
+    }
+  }
+  function confetti() {
+    var chars = ['♥', '✦', '✧', '★'];
+    for (var i = 0; i < 10; i++) {
+      (function (i) {
+        setTimeout(function () {
+          spawnFloat(chars[i % chars.length], 0.2 + Math.random() * 0.6, 0.1 + Math.random() * 0.25, i % 2 ? 'star' : 'heart');
+        }, i * 80);
+      })(i);
+    }
+  }
+
+  /* ================= 亲密度 / 换装 ================= */
+  var bond = 0;
+  try { bond = parseInt(localStorage.getItem('xiaods-bond') || '0', 10) || 0; } catch (e) {}
+  var RANKS = [[0, '陌生人'], [5, '点头之交'], [15, '朋友'], [35, '好朋友'], [70, '死党'], [120, '贴贴']];
+  function rankOf(b) { var r = RANKS[0][1]; for (var i = 0; i < RANKS.length; i++) if (b >= RANKS[i][0]) r = RANKS[i][1]; return r; }
+  var SKINS = [
+    { id: 'blue', name: '小ds', need: 0, vars: { body0: '#f7fbff', body1: '#c9e0ff', head0: '#ffffff', head1: '#d3e6ff', line: '#5b79a8', accent: '#7fe3ff', ink: '#33456b', badge: '#33456b', badgeText: '#8be9ff' } },
+    { id: 'matcha', name: '抹茶ds', need: 5, vars: { body0: '#f8fff3', body1: '#c6ebb8', head0: '#ffffff', head1: '#d9f3cf', line: '#5c8a5c', accent: '#b3f08a', ink: '#2f4a3a', badge: '#2f4a3a', badgeText: '#b3f08a' } },
+    { id: 'peach', name: '蜜桃ds', need: 15, vars: { body0: '#fffaf9', body1: '#ffd0e2', head0: '#ffffff', head1: '#ffe1ee', line: '#c06f92', accent: '#ffb0cb', ink: '#4a2b3d', badge: '#4a2b3d', badgeText: '#ffb0cb' } },
+    { id: 'night', name: '夜猫ds', need: 35, vars: { body0: '#3a4470', body1: '#262d52', head0: '#465182', head1: '#2d3560', line: '#a3b3e8', accent: '#9be8ff', ink: '#eef2ff', badge: '#121735', badgeText: '#9be8ff' } }
+  ];
+  var UNLOCKS = [{ need: 5, name: '抹茶ds' }, { need: 15, name: '蜜桃ds' }, { need: 35, name: '夜猫ds' }];
+  var currentSkin = SKINS[0];
+  function applySkin(skin) {
+    for (var k in skin.vars) pet.style.setProperty('--skin-' + k, skin.vars[k]);
+    currentSkin = skin;
+    try { localStorage.setItem('xiaods-skin', skin.id); } catch (e) {}
+  }
+  function loadSkin() {
+    var id = null;
+    try { id = localStorage.getItem('xiaods-skin'); } catch (e) {}
+    var s = SKINS[0];
+    for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id && bond >= SKINS[i].need) s = SKINS[i];
+    applySkin(s);
+  }
+  function renderTray() {
+    skinTray.innerHTML = '';
+    SKINS.forEach(function (s) {
+      var b = document.createElement('button');
+      b.className = 'skinCard' + (s.id === currentSkin.id ? ' active' : '') + (bond < s.need ? ' locked' : '');
+      b.innerHTML = '<span class="sw" style="background:linear-gradient(160deg,' + s.vars.head1 + ',' + s.vars.body1 + ' 55%,' + s.vars.line + ')"></span>' +
+        '<span class="sn">' + s.name + '</span><span class="sl">' + (bond < s.need ? '🔒 好感' + s.need : (s.id === currentSkin.id ? '穿着中' : '穿上')) + '</span>';
+      b.addEventListener('click', function () {
+        if (bond < s.need) {
+          say('好感达到 ' + s.need + ' 才能穿「' + s.name + '」哦～', 1700);
+          beep(300, 0.08, 'square', 0.04);
+          return;
+        }
+        applySkin(s);
+        renderTray();
+        resetIdle();
+        setMood('happy', 1300);
+        say('换好「' + s.name + '」啦～好看吗？', 1700);
+        beep(660, 0.07, 'triangle', 0.06);
+        setTimeout(function () { beep(880, 0.08, 'triangle', 0.06); }, 70);
+      });
+      skinTray.appendChild(b);
+    });
+  }
+  var trayOpen = false, panelOpen = false;
+  function openTray() {
+    renderTray(); skinTray.classList.add('open'); trayOpen = true;
+    skinTray.style.opacity = ''; panel.classList.remove('open'); panelOpen = false;
+  }
+  function closeTray() { skinTray.classList.remove('open'); trayOpen = false; }
+  function openPanel() {
+    panel.classList.add('open'); panelOpen = true;
+    skinTray.classList.remove('open'); trayOpen = false;
+    tickClock(); loadWeather();
+  }
+  function closePanel() { panel.classList.remove('open'); panelOpen = false; }
+  skinBtn.addEventListener('click', function () { if (trayOpen) closeTray(); else openTray(); });
+  widgetBtn.addEventListener('click', function () { if (panelOpen) closePanel(); else openPanel(); });
+
+  function updateBond(n) {
+    var beforeBond = bond, beforeRank = rankOf(bond);
+    bond += n;
+    try { localStorage.setItem('xiaods-bond', String(bond)); } catch (e) {}
+    bondEl.textContent = bond;
+    var afterRank = rankOf(bond);
+    rankEl.textContent = afterRank;
+    meterEl.classList.remove('pop'); void meterEl.offsetWidth; meterEl.classList.add('pop');
+    setTimeout(function () { meterEl.classList.remove('pop'); }, 220);
+    if (afterRank !== beforeRank) {
+      var um = null;
+      for (var i = 0; i < UNLOCKS.length; i++) if (beforeBond < UNLOCKS[i].need && bond >= UNLOCKS[i].need) um = UNLOCKS[i];
+      setTimeout(function () {
+        say(um ? ('升级「' + afterRank + '」！解锁新衣服「' + um.name + '」') : ('我们变成「' + afterRank + '」啦！'), 2800);
+        levelup(); confetti(); renderTray();
+      }, 350);
+    }
+  }
+
+  /* ================= 回应表 ================= */
+  var RESP = {
+    head: [
+      { t: '呜哇！不要戳我脑袋啦～', m: 'surprised', ms: 1400, fx: 'squish' },
+      { t: '再敲就要起包了！', m: 'surprised', ms: 1400, fx: 'squish' },
+      { t: '敲敲…是在给我开机吗？', m: 'shy', ms: 1800, fx: 'squish' },
+      { t: '哼，只准敲一下下。', m: 'angry', ms: 1500, fx: 'squish' }
+    ],
+    eye: [
+      { t: '眨眨眼～', m: 'happy', ms: 1300, fx: 'wink' },
+      { t: '别戳眼睛啦，要花了！', m: 'surprised', ms: 1300, fx: 'wink' },
+      { t: '盯——你在看哪里？', m: 'shy', ms: 1500, fx: 'wink' }
+    ],
+    cheek: [
+      { t: '嘿嘿…有点痒～', m: 'shy', ms: 1800, fx: 'squish' },
+      { t: '再捏就要脸红啦！', m: 'shy', ms: 1800, fx: 'squish' },
+      { t: '软乎乎的对不对？', m: 'happy', ms: 1400, fx: 'squish' }
+    ],
+    antenna: [
+      { t: '滋——有静电！', m: 'angry', ms: 1500, fx: 'spark' },
+      { t: '别碰天线，会掉线的！', m: 'angry', ms: 1500, fx: 'spark' },
+      { t: '哔哔…信号良好！', m: 'happy', ms: 1300, fx: 'spark' }
+    ],
+    body: [
+      { t: '噗！弹一下～', m: 'surprised', ms: 1300, fx: 'bounce' },
+      { t: '肚子上藏着开关的哦。', m: 'happy', ms: 1500, fx: 'bounce' },
+      { t: '要一起玩吗？', m: 'happy', ms: 1500, fx: 'bounce' }
+    ]
+  };
+  var lastPick = {};
+  function pickReaction(zone) {
+    var arr = RESP[zone] || RESP.body;
+    var i = Math.floor(Math.random() * arr.length);
+    if (arr.length > 1 && i === lastPick[zone]) i = (i + 1) % arr.length;
+    lastPick[zone] = i;
+    return arr[i];
+  }
+
+  /* ================= 位置 / 物理 / 走动 / 贴边 ================= */
+  var pos = { x: 0, y: 0, vx: 0, vy: 0, rot: 0, air: false };
+  var physOn = false, physRaf = 0, lastImpact = 0;
+  var walking = null, edge = null, edgeTimer = null, idleActT = null;
+
+  function bounds() {
+    var sw = stage.clientWidth, pw = petWrap.offsetWidth || 180;
+    var xMax = Math.max(10, sw / 2 - pw / 2 - 6);
+    if (DESKTOP) return { xMax: xMax, hidden: xMax, peek: xMax * 0.6 };
+    return { xMax: xMax, hidden: sw / 2 + pw * 0.42, peek: sw / 2 - pw * 0.30 };
+  }
+  function updateShadow() {
+    var sc = clamp(1 + pos.y / 380, 0.35, 1);
+    var op = edge ? 0.15 : (0.9 * sc);
+    shadow.style.transform = 'translate(calc(-50% + ' + pos.x.toFixed(1) + 'px), 0) scale(' + sc.toFixed(2) + ')';
+    shadow.style.opacity = op.toFixed(2);
+  }
+  function applyPos() {
+    petWrap.style.transform = 'translate(calc(-50% + ' + pos.x.toFixed(1) + 'px), ' + pos.y.toFixed(1) + 'px) rotate(' + pos.rot.toFixed(1) + 'deg)';
+    updateShadow();
+  }
+  function stopPhys() {
+    physOn = false;
+    if (physRaf) cancelAnimationFrame(physRaf);
+    physRaf = 0;
+  }
+  function startPhys() {
+    petWrap.classList.add('air');
+    if (physOn) return;
+    physOn = true;
+    physRaf = requestAnimationFrame(physStep);
+  }
+  function physStep() {
+    if (!physOn) return;
+    if (!pos.air) { physOn = false; physRaf = 0; return; }
+    var b = bounds();
+    pos.vy += 0.9; pos.x += pos.vx; pos.y += pos.vy;
+    if (pos.x > b.hidden) { pos.x = b.hidden; pos.vx = -Math.abs(pos.vx) * 0.5; }
+    if (pos.x < -b.hidden) { pos.x = -b.hidden; pos.vx = Math.abs(pos.vx) * 0.5; }
+    if (pos.y >= 0 && pos.vy > 0) {
+      pos.y = 0;
+      if (pos.vy > 4.2) {
+        lastImpact = Math.max(lastImpact, pos.vy);
+        pos.vy = -pos.vy * 0.42; pos.vx *= 0.62;
+        thud(pos.vy);
+        retrigger(gBody, 'bounce', 520);
+      } else {
+        pos.vy = 0; pos.vx = 0; pos.air = false; pos.rot = 0;
+        petWrap.classList.remove('air');
+        applyPos();
+        physOn = false; physRaf = 0;
+        landed();
+        return;
+      }
+    }
+    pos.rot = clamp(pos.vx * 1.6, -24, 24);
+    applyPos();
+    physRaf = requestAnimationFrame(physStep);
+  }
+  function landed() {
+    var hard = lastImpact > 9;
+    lastImpact = 0;
+    resetIdle();
+    if (hard) {
+      setMood('dizzy', 1600);
+      say('哎哟…摔疼了…', 1800);
+      updateBond(1);
+    } else {
+      setMood('surprised', 900);
+      say('嘿咻，落地！', 1200);
+    }
+    retrigger(gBody, 'bounce', 520);
+    var b = bounds();
+    if (pos.x < -b.xMax - 8) walkTo(-b.xMax, null);
+    else if (pos.x > b.xMax + 8) walkTo(b.xMax, null);
+  }
+  function cancelWalk() {
+    if (walking) {
+      cancelAnimationFrame(walking.raf);
+      walking = null;
+      petWrap.classList.remove('walking');
+    }
+  }
+  function walkTo(target, onDone) {
+    cancelWalk();
+    var from = pos.x, dist = target - from;
+    if (Math.abs(dist) < 3) { if (onDone) onDone(); return; }
+    var dur = Math.max(450, Math.abs(dist) / 0.085);
+    var t0 = performance.now();
+    var state = { raf: 0 };
+    walking = state;
+    petWrap.classList.add('walking');
+    var step = function (t) {
+      if (walking !== state) return;
+      var k = Math.min(1, (t - t0) / dur);
+      pos.x = from + dist * k;
+      pos.y = 0; pos.rot = 0;
+      applyPos();
+      if (k < 1) { state.raf = requestAnimationFrame(step); }
+      else {
+        walking = null;
+        petWrap.classList.remove('walking');
+        pos.x = target; pos.y = 0; applyPos();
+        retrigger(gHead, 'squish', 350);
+        if (onDone) onDone();
+      }
+    };
+    state.raf = requestAnimationFrame(step);
+  }
+  function clearEdgeTimer() { clearTimeout(edgeTimer); edgeTimer = null; }
+  function dockEdge(side) {
+    cancelWalk(); clearEdgeTimer();
+    edge = side;
+    pos.y = 0; pos.rot = 0;
+    edgePeek();
+    say(side === 'left' ? '从左边探个头看看…' : '从右边探个头看看…', 1700);
+  }
+  function edgePeek() {
+    if (!edge) return;
+    var b = bounds();
+    pos.x = edge === 'left' ? -b.peek : b.peek;
+    applyPos();
+    clearEdgeTimer();
+    edgeTimer = setTimeout(edgeHide, 2200);
+  }
+  function edgeHide() {
+    if (!edge) return;
+    var b = bounds();
+    pos.x = edge === 'left' ? -b.hidden : b.hidden;
+    applyPos();
+    clearEdgeTimer();
+    edgeTimer = setTimeout(edgePeek, 2800 + Math.random() * 2200);
+  }
+  function leaveEdge(inside) {
+    if (!edge) return;
+    clearEdgeTimer();
+    edge = null;
+    if (inside) {
+      var b = bounds();
+      pos.x = clamp(pos.x, -b.xMax, b.xMax);
+      applyPos();
+    }
+  }
+
+  /* ================= 空闲 & 睡觉 ================= */
+  var SELF_TALK = ['今天也要加油哦～', '要不要摸摸我？', '我在你的桌面上安家啦。', '唔…有点无聊…', '记得喝水呀！',
+    '点我头顶的天线试试？', '喂点什么给我吃吧！', '听说连戳我六下会死机…别试哦。', '你在忙什么呀？', '好想被摸头…', '我会自己走来走去的哦。'];
+  function scheduleIdleAct() {
+    clearTimeout(idleActT);
+    idleActT = setTimeout(idleAct, 7000 + Math.random() * 7000);
+  }
+  function idleAct() {
+    scheduleIdleAct();
+    if (sleeping || petting || ptr.active || pos.air || edge || walking) return;
+    if (bubble.classList.contains('show')) return;
+    if (Math.random() < 0.62) {
+      var b = bounds();
+      var target = (Math.random() * 2 - 1) * b.xMax * 0.9;
+      if (Math.abs(target - pos.x) > 30) { walkTo(target, null); return; }
+    }
+    say(SELF_TALK[Math.floor(Math.random() * SELF_TALK.length)], 2000);
+  }
+  function goSleep() {
+    if (ptr.active || petting || pos.air || walking || edge) { idleT = setTimeout(goSleep, 5000); return; }
+    sleeping = true;
+    setMood('sleepy');
+    say('呼…呼…', 0);
+    clearInterval(zzzT);
+    zzzT = setInterval(function () {
+      if (!sleeping) return;
+      spawnFloat(Math.random() < 0.5 ? 'z' : 'Z', 0.5 + (Math.random() - 0.5) * 0.4, 0.12 + Math.random() * 0.15, 'zzz');
+    }, 850);
+  }
+  function wake() {
+    if (!sleeping) return;
+    sleeping = false;
+    clearInterval(zzzT);
+    setMood('surprised', 1200);
+    say('唔…！谁在戳我…', 1600);
+    beep(520, 0.07, 'sine', 0.05);
+  }
+  function resetIdle() {
+    clearTimeout(idleT);
+    if (sleeping) wake();
+    idleT = setTimeout(goSleep, 20000);
+    scheduleIdleAct();
+  }
+
+  /* ================= 连续戳 ================= */
+  var pokeTimes = [];
+  function registerPoke() {
+    var now = performance.now();
+    pokeTimes = pokeTimes.filter(function (t) { return now - t < 2600; });
+    pokeTimes.push(now);
+    if (pokeTimes.length >= 6) { pokeTimes = []; return true; }
+    return false;
+  }
+
+  /* ================= 摸头 ================= */
+  var PET_LINES = ['好舒服…再摸摸…', '嘿嘿…头好暖～', '唔…别停嘛～', '最喜欢被摸头了…', '呼噜呼噜…（AI也会打呼吗）'];
+  var petIdx = 0, petTickT = null, heartT = null;
+  function startPetting() {
+    if (petting) return;
+    petting = true;
+    resetIdle();
+    clearTimeout(revertT);
+    setMood('love');
+    say(PET_LINES[petIdx++ % PET_LINES.length], 1500);
+    updateBond(1);
+    beep(660, 0.08, 'sine', 0.06);
+    retrigger(gHead, 'squish', 450);
+    spawnFloat('♥', 0.5, 0.18, 'heart');
+    clearInterval(heartT); clearInterval(petTickT);
+    heartT = setInterval(function () {
+      if (!petting) return;
+      spawnFloat('♥', 0.5 + (Math.random() - 0.5) * 0.5, 0.16 + Math.random() * 0.1, 'heart');
+    }, 260);
+    petTickT = setInterval(function () {
+      if (!petting) return;
+      say(PET_LINES[petIdx++ % PET_LINES.length], 1500);
+      updateBond(1);
+      retrigger(gHead, 'squish', 450);
+      beep(587 + Math.random() * 200, 0.06, 'sine', 0.04);
+    }, 750);
+  }
+  function endPetting() {
+    if (!petting) return;
+    petting = false;
+    clearInterval(heartT); clearInterval(petTickT);
+    setMood('happy', 1200);
+    say('嘿嘿…最喜欢被摸头了。', 1800);
+    resetIdle();
+  }
+
+  /* ================= 戳 ================= */
+  function poke(zone) {
+    if (!RESP[zone]) zone = 'body';
+    cancelWalk();
+    resetIdle();
+    if (registerPoke()) {
+      updateBond(1);
+      setMood('dizzy', 2600);
+      say('呜…不、不要戳了…要死机了…', 2200);
+      spawnFloat('✦', 0.5, 0.08, 'star');
+      spawnFloat('✧', 0.34, 0.14, 'star');
+      spawnFloat('✦', 0.66, 0.16, 'star');
+      playZoneSound(zone);
+      return;
+    }
+    var r = pickReaction(zone);
+    updateBond(1);
+    setMood(r.m, r.ms);
+    say(r.t, Math.max(r.ms, 1600));
+    playFx(r.fx);
+    playZoneSound(zone);
+    if (r.m === 'shy' || r.m === 'happy') spawnFloat('♥', undefined, undefined, 'heart');
+  }
+
+  /* ================= 喂食 ================= */
+  var EAT_LINES = ['啊呜…好吃！', '咔嚓咔嚓～好香！', '谢谢投喂！最喜欢你了～', '嘿嘿，再来一个！', '呜…好幸福～'];
+  var eatIdx = 0;
+  function eat(food) {
+    resetIdle();
+    setMood('happy', 1700);
+    mouthEl.setAttribute('d', MOUTH.open.d);
+    mouthEl.classList.add('fill');
+    say(EAT_LINES[eatIdx++ % EAT_LINES.length], 1600);
+    updateBond(3);
+    crunch();
+    retrigger(gHead, 'squish', 450);
+    spawnFloat('♥', 0.5, 0.16, 'heart');
+    spawnFloat('✦', 0.38, 0.22, 'star');
+    spawnFloat('✦', 0.62, 0.24, 'star');
+  }
+  function feed(btn, food) {
+    cancelWalk();
+    leaveEdge(false);
+    if (pos.air) { pos.air = false; stopPhys(); petWrap.classList.remove('air'); pos.y = 0; pos.vy = 0; pos.vx = 0; pos.rot = 0; applyPos(); }
+    resetIdle();
+    var s = stage.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    var sx = br.left - s.left + br.width / 2, sy = br.top - s.top + br.height / 2;
+    var tp = petPoint(0.5, 0.43);
+    var el = document.createElement('span');
+    el.className = 'foodFly'; el.textContent = food;
+    el.style.left = sx + 'px'; el.style.top = sy + 'px';
+    stage.appendChild(el);
+    beep(700, 0.06, 'triangle', 0.05);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.style.left = tp.x + 'px'; el.style.top = tp.y + 'px'; }); });
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); eat(food); }, 480);
+  }
+  Array.prototype.forEach.call(foodBar.querySelectorAll('.food'), function (btn) {
+    btn.addEventListener('click', function () { feed(btn, btn.dataset.food || '🍎'); });
   });
 
-  // 眼睛跟随
-  window.addEventListener('pointermove', function (e) {
-    if (!model) return;
-    var r = wrap.getBoundingClientRect();
-    model.focus(e.clientX - r.left, e.clientY - r.top);
-  });
+  /* ================= 拖拽 / 扔 ================= */
+  var ptr = { active: false, zone: null, sx: 0, sy: 0, moved: false, longT: null, pettingStarted: false, hist: [], lastCX: 0 };
+  function zoneOf(el) {
+    while (el && el.nodeType === 1) {
+      if (el.dataset && el.dataset.zone) return el.dataset.zone;
+      el = el.parentNode;
+    }
+    return null;
+  }
+  function releaseThrow() {
+    if (DESKTOP) { pos.x = 0; pos.y = 0; pos.rot = 0; applyPos(); return; }
+    var h = ptr.hist || [];
+    var vx = 0, vy = 0;
+    if (h.length > 1) {
+      var first = h[0], last = h[h.length - 1];
+      var dt = last.t - first.t;
+      if (dt > 0 && dt < 200) {
+        var k = 16.7 / dt;
+        vx = clamp((last.x - first.x) * k, -50, 50);
+        vy = clamp((last.y - first.y) * k, -50, 50);
+      }
+    }
+    var b = bounds();
+    if (pos.x <= -(b.xMax - 30)) { dockEdge('left'); return; }
+    if (pos.x >= b.xMax - 30) { dockEdge('right'); return; }
+    pos.vx = vx * 0.7; pos.vy = vy * 0.7;
+    pos.rot = 0;
+    pos.air = true;
+    lastImpact = 0;
+    startPhys();
+    if (Math.abs(vx) > 5 || Math.abs(vy) > 5) { whoosh(); updateBond(1); }
+  }
 
-  // 拖动 & 点击互动
-  var drag = { on: false, moved: false, sx: 0, sy: 0, ox: 0, oy: 0, id: null };
-  wrap.addEventListener('pointerdown', function (e) {
-    drag.on = true; drag.moved = false; drag.sx = e.clientX; drag.sy = e.clientY;
-    var r = wrap.getBoundingClientRect();
-    drag.ox = r.left; drag.oy = r.top;
-    drag.id = e.pointerId;
-    try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+  pet.addEventListener('pointerdown', function (e) {
+    if (ptr.active) return;
     e.preventDefault();
+    closeTray(); closePanel();
+    if (edge) {
+      var side = edge;
+      leaveEdge(true);
+      resetIdle();
+      setMood('happy', 1300);
+      say(side === 'left' ? '冒头！我在左边看着你哦～' : '冒头！我在右边看着你哦～', 1800);
+      updateBond(1);
+      beep(660, 0.07, 'triangle', 0.06);
+      spawnFloat('♥', 0.5, 0.2, 'heart');
+      return;
+    }
+    cancelWalk();
+    if (pos.air) { pos.air = false; stopPhys(); petWrap.classList.remove('air'); }
+    ptr.active = true;
+    ptr.zone = zoneOf(e.target);
+    ptr.sx = e.clientX; ptr.sy = e.clientY;
+    ptr.moved = false; ptr.pettingStarted = false;
+    ptr.hist = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+    ptr.lastCX = e.clientX;
+    clearTimeout(ptr.longT);
+    ptr.longT = setTimeout(function () {
+      if (!ptr.active || ptr.moved) return;
+      var z = ptr.zone || 'body';
+      if (z === 'antenna') { retrigger(gAnt, 'wiggle', 520); return; }
+      ptr.pettingStarted = true;
+      startPetting();
+    }, 460);
   });
-  wrap.addEventListener('pointermove', function (e) {
-    if (!drag.on) return;
-    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-    if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true;
-    if (drag.moved) {
-      var maxL = window.innerWidth - wrap.offsetWidth * 0.6;
-      var maxT = window.innerHeight - wrap.offsetHeight;
-      wrap.style.left = Math.max(-wrap.offsetWidth * 0.4, Math.min(maxL, drag.ox + dx)) + 'px';
-      wrap.style.top = Math.max(0, Math.min(Math.max(0, maxT), drag.oy + dy)) + 'px';
-      wrap.style.right = 'auto';
-      wrap.style.bottom = 'auto';
+
+  window.addEventListener('pointermove', function (e) {
+    var nx = clamp((e.clientX / window.innerWidth - 0.5) * 2.6, -1, 1);
+    var ny = clamp((e.clientY / window.innerHeight - 0.5) * 2.6, -1, 1);
+    stage.style.setProperty('--nx', nx.toFixed(3));
+    stage.style.setProperty('--ny', ny.toFixed(3));
+
+    if (!ptr.active) return;
+    var dx = e.clientX - ptr.sx, dy = e.clientY - ptr.sy;
+    ptr.hist.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    if (ptr.hist.length > 6) ptr.hist.shift();
+    if (!ptr.moved && Math.sqrt(dx * dx + dy * dy) > 8) {
+      ptr.moved = true;
+      clearTimeout(ptr.longT);
+      if (ptr.pettingStarted) { ptr.pettingStarted = false; endPetting(); }
+      resetIdle();
+      updateBond(2);
+      setMood('surprised', 1500);
+      say('哇啊——放我下来！', 1500);
+      whoosh();
+    }
+    if (ptr.moved) {
+      var mvx = e.clientX - ptr.lastCX;
+      ptr.lastCX = e.clientX;
+      if (DESKTOP) {
+        pos.x = 0; pos.y = 0; pos.rot = 0;
+        applyPos();
+      } else {
+        var b = bounds();
+        pos.x = clamp(dx, -b.hidden, b.hidden);
+        pos.y = clamp(dy, -stage.clientHeight * 0.55, 0);
+        pos.rot = clamp(mvx * 1.4, -16, 16);
+        applyPos();
+      }
     }
   });
-  function endDrag(e) {
-    if (!drag.on) return;
-    drag.on = false;
-    if (drag.moved) return;
-    if (!model) return;
-    var r = wrap.getBoundingClientRect();
-    var hits = [];
-    try { hits = model.hitTest(e.clientX - r.left, e.clientY - r.top); } catch (err) {}
-    dbg('hit ' + JSON.stringify(hits));
-    react();
+
+  function endPointer(e) {
+    if (!ptr.active) return;
+    ptr.active = false;
+    clearTimeout(ptr.longT);
+    if (ptr.pettingStarted) { ptr.pettingStarted = false; endPetting(); return; }
+    if (ptr.moved) { releaseThrow(); return; }
+    if (e && e.type === 'pointercancel') return;
+    poke(ptr.zone || 'body');
   }
-  wrap.addEventListener('pointerup', endDrag);
-  wrap.addEventListener('pointercancel', function () { drag.on = false; });
+  window.addEventListener('pointerup', endPointer);
+  window.addEventListener('pointercancel', endPointer);
+  window.addEventListener('blur', function () {
+    if (!ptr.active) return;
+    clearTimeout(ptr.longT);
+    if (ptr.pettingStarted) { ptr.pettingStarted = false; endPetting(); }
+    ptr.active = false;
+    if (ptr.moved) releaseThrow();
+  });
+  pet.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  /* ================= 挂件：时钟 / 天气 / 便签 ================= */
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function greetOf(h) {
+    if (h >= 5 && h < 11) return '早上好呀～';
+    if (h >= 11 && h < 14) return '中午好～吃饭了吗？';
+    if (h >= 14 && h < 18) return '下午好～';
+    if (h >= 18 && h < 23) return '晚上好～';
+    return '这么晚还不睡？';
+  }
+  var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  function tickClock() {
+    var d = new Date();
+    pTime.textContent = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+    pSub.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + WEEK[d.getDay()] + ' · ' + greetOf(d.getHours());
+  }
+  setInterval(tickClock, 1000); tickClock();
+
+  function wInfo(c) {
+    if (c === 0) return ['☀️', '晴'];
+    if (c <= 2) return ['🌤️', '多云'];
+    if (c === 3) return ['☁️', '阴'];
+    if (c === 45 || c === 48) return ['🌫️', '雾'];
+    if (c >= 51 && c <= 57) return ['🌦️', '毛毛雨'];
+    if (c >= 61 && c <= 67) return ['🌧️', '雨'];
+    if (c >= 71 && c <= 77) return ['❄️', '雪'];
+    if (c >= 80 && c <= 82) return ['🌦️', '阵雨'];
+    if (c >= 95) return ['⛈️', '雷雨'];
+    return ['☁️', '--'];
+  }
+  var weatherLoaded = false, weatherLoading = false;
+  function loadWeather() {
+    if (weatherLoaded || weatherLoading) return;
+    weatherLoading = true;
+    pWeather.textContent = '☁ 获取天气中…';
+    var done = function (lat, lon) {
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) + '&current=temperature_2m,weather_code&timezone=auto';
+      fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+        var cw = j && j.current;
+        if (!cw || typeof cw.temperature_2m !== 'number') throw new Error('bad');
+        var w = wInfo(cw.weather_code);
+        pWeather.textContent = w[0] + ' ' + Math.round(cw.temperature_2m) + '°C · ' + w[1];
+        weatherLoaded = true; weatherLoading = false;
+      }).catch(function () {
+        weatherLoading = false;
+        pWeather.textContent = '☁ 天气获取失败，点我重试';
+      });
+    };
+    var fallback = function () { done(39.9, 116.4); };
+    try {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function (p) { done(p.coords.latitude, p.coords.longitude); },
+          fallback, { timeout: 3000, maximumAge: 600000 }
+        );
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+  pWeather.addEventListener('click', function () { if (!weatherLoaded) loadWeather(); });
+  try { noteInput.value = localStorage.getItem('xiaods-note') || ''; } catch (e) {}
+  noteInput.addEventListener('input', function () {
+    try { localStorage.setItem('xiaods-note', noteInput.value); } catch (e) {}
+  });
+
+  /* ================= 昼夜 ================= */
+  function periodOf(h) {
+    if (h >= 5 && h < 8) return 'dawn';
+    if (h >= 8 && h < 17) return 'day';
+    if (h >= 17 && h < 20) return 'dusk';
+    return 'night';
+  }
+  function applyPeriod() {
+    app.classList.remove('t-dawn', 't-day', 't-dusk', 't-night');
+    app.classList.add('t-' + periodOf(new Date().getHours()));
+  }
+  applyPeriod(); setInterval(applyPeriod, 60000);
+
+  /* ================= 全屏 & 点击外部关闭 ================= */
+  fsBtn.addEventListener('click', function () {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      else say('这个浏览器不支持全屏哦～', 1600);
+    } catch (e) { say('全屏不了耶…', 1600); }
+  });
+  window.addEventListener('pointerdown', function (e) {
+    var t = e.target;
+    var closest = function (sel) { return t && t.closest ? t.closest(sel) : null; };
+    if (panelOpen && !closest('#panel') && !closest('#widgetBtn')) closePanel();
+    if (trayOpen && !closest('#skinTray') && !closest('#skinBtn')) closeTray();
+  }, true);
+
+  /* ================= 随机眨眼 ================= */
+  function blinkOnce() {
+    if (!pet.classList.contains('mood-sleepy') && !pet.classList.contains('mood-dizzy')) {
+      pet.classList.add('blink');
+      setTimeout(function () { pet.classList.remove('blink'); }, 110);
+    }
+  }
+  (function blinkLoop() {
+    setTimeout(function () {
+      blinkOnce();
+      if (Math.random() < 0.3) setTimeout(blinkOnce, 260);
+      blinkLoop();
+    }, 1800 + Math.random() * 2800);
+  })();
+
+  /* ================= 初始化 ================= */
+  loadSkin();
+  setMood('neutral');
+  updateBond(0);
+  applyPos();
+  resetIdle();
+  var h0 = new Date().getHours();
+  var firstLine = greetOf(h0) + ' 戳戳我试试～';
+  if (h0 >= 0 && h0 < 5) firstLine = '这么晚还不睡…小心变熊猫眼哦。戳戳我试试～';
+  setTimeout(function () { say(firstLine, 3000); }, 300);
 })();
 </script>
 </body>
