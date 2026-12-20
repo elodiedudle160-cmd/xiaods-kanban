@@ -1517,5 +1517,21 @@
   setTimeout(function () { say(firstLine, 3000); }, 300);
 })();
 </script>
+
+<script>
+document.addEventListener('click', function (e) {
+  if (!/[?&]debug=1/.test(location.search)) return;
+  var b = document.getElementById('dbgLayout');
+  if (b) b.textContent += '\nclick:' + (e.target && (e.target.id || e.target.tagName)) + ' | ai=' + document.getElementById('aiPanel').className;
+}, true);
+setTimeout(function () {
+  if (!/[?&]debug=1/.test(location.search)) return;
+  var g = function (id) { var e = document.getElementById(id); if (!e) return id + ':null'; var r = e.getBoundingClientRect(); var cs = getComputedStyle(e); return id + ' L' + Math.round(r.left) + ' T' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' b=' + cs.bottom + ' op=' + cs.opacity + ' tf=' + cs.transform; };
+  var el = document.createElement('pre'); el.id = 'dbgLayout';
+  el.style.cssText = 'position:fixed;left:4px;top:150px;z-index:99999;background:rgba(255,255,255,.92);color:#000;font-size:10px;margin:0;padding:2px;max-width:92vw;white-space:pre-wrap;';
+  el.textContent = ['vw ' + innerWidth + 'x' + innerHeight + ' docH ' + document.documentElement.clientHeight + ' appH ' + document.getElementById('app').getBoundingClientRect().height].concat(['app','stage','chatBar','foodBar','hint','petWrap','aiPanel'].map(g)).join('\n');
+  document.body.appendChild(el);
+}, 1500);
+</script>
 </body>
 </html>
