@@ -189,6 +189,29 @@
     border: none; background: rgba(50,70,110,.55); color: #fff; font-size: 13px; line-height: 26px; text-align: center;
     z-index: 20; cursor: pointer; padding: 0; }
   html.desktop #deskClose { display: block; }
+
+  /* ===== 算力 & AI 聊天 ===== */
+  .meter .bolt { color: #f5a623; font-size: 13px; margin-left: 3px; }
+  .meter .divi { width: 1px; height: 12px; background: rgba(90,120,170,.25); margin: 0 3px; display: inline-block; }
+  #chatBar { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); width: calc(100% - 20px); max-width: 480px; display: flex; gap: 6px; z-index: 7; }
+  #chatInput { flex: 1; min-width: 0; border: 1.5px solid #c9dcff; border-radius: 999px; padding: 9px 14px; font-size: 13px; font-family: inherit; color: #33456b; background: rgba(255,255,255,.94); outline: none; }
+  #chatInput:focus { border-color: #8fb4ff; }
+  #chatSend { border: none; border-radius: 999px; padding: 0 15px; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #8fb7ff, #e26d98); cursor: pointer; font-family: inherit; box-shadow: 0 2px 8px rgba(120,140,200,.3); }
+  #chatSend:active { transform: scale(.95); }
+  #chatSend:disabled { opacity: .5; }
+  #foodBar { bottom: 86px; }
+  .aiPanel { left: 50%; top: 10%; width: min(88%, 330px); transform: translateX(-50%) translateY(-8px) scale(.96); transform-origin: top center; z-index: 9; }
+  .aiPanel.open { transform: translateX(-50%); }
+  .aiPanel label { display: block; font-size: 11px; font-weight: 700; color: #6b7ea6; margin: 8px 0 3px; }
+  .aiPanel input[type=text], .aiPanel input[type=password] { width: 100%; border: 1.5px solid #d5e3ff; border-radius: 10px; padding: 7px 9px; font-size: 12px; font-family: inherit; color: #33456b; background: #fff; outline: none; }
+  .aiPanel input:focus { border-color: #8fb4ff; }
+  .aiTitle { font-size: 14px; font-weight: 800; color: #33456b; }
+  .aiRow { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .aiCheck { display: flex !important; align-items: center; gap: 4px; margin: 0 !important; font-weight: 600 !important; font-size: 12px !important; color: #3a4c74 !important; flex: 1; }
+  .aiRow button { border: none; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; font-family: inherit; color: #fff; background: #7fa8f5; cursor: pointer; }
+  .aiRow button#aiClose { background: #c9d6f2; color: #3a4c74; }
+  .aiTip { margin-top: 8px; font-size: 10px; line-height: 1.5; color: #8a96b8; }
+  html.desktop #chatBar, html.desktop #aiPanel { display: none !important; }
 </style>
 </head>
 <body>
@@ -196,7 +219,7 @@
   <header>
     <div class="title">小ds<span>· 桌宠</span></div>
     <div class="hud">
-      <div class="meter" id="meter"><span class="heart">♥</span><span id="bond">0</span><span id="rank">陌生人</span></div>
+      <div class="meter" id="meter"><span class="heart">♥</span><span id="bond">0</span><span id="rank">陌生人</span><span class="divi"></span><span class="bolt">⚡</span><span id="compute">5</span></div>
       <button id="desktopBtn" aria-label="去桌面">🖥</button>
       <button id="soundBtn" aria-label="声音开关">🔊</button>
       <button id="fsBtn" aria-label="全屏">⛶</button>
@@ -289,15 +312,16 @@
     </div>
 
     <div class="sideBtns">
+      <button id="aiBtn" aria-label="AI 接入">⚙️</button>
       <button id="skinBtn" aria-label="换装">👕</button>
       <button id="widgetBtn" aria-label="挂件">📅</button>
     </div>
 
     <div id="foodBar">
-      <button class="food" data-food="🍎" aria-label="苹果">🍎</button>
-      <button class="food" data-food="🍰" aria-label="蛋糕">🍰</button>
-      <button class="food" data-food="🍓" aria-label="草莓">🍓</button>
-      <button class="food" data-food="🍬" aria-label="糖果">🍬</button>
+      <button class="food" data-food="⚡" data-gain="1" aria-label="喂 1 算力">⚡</button>
+      <button class="food" data-food="🪙" data-gain="3" aria-label="喂 3 算力">🪙</button>
+      <button class="food" data-food="🍬" data-gain="2" aria-label="喂 2 算力">🍬</button>
+      <button class="food" data-food="💎" data-gain="10" aria-label="喂 10 算力">💎</button>
     </div>
 
     <div id="panel" class="panel">
@@ -309,7 +333,27 @@
 
     <div id="skinTray" class="tray"></div>
 
-    <div id="hint">戳我 · 长按摸头 · 拖动/扔 · 喂食 ｜ 换装 · 挂件</div>
+    <div id="chatBar">
+      <input id="chatInput" placeholder="和小ds说句话…（点 ⚙️ 接入 API 更聪明）" maxlength="120" autocomplete="off">
+      <button id="chatSend">发送</button>
+    </div>
+    <div id="aiPanel" class="panel aiPanel">
+      <div class="aiTitle">⚙️ 接入 AI（OpenAI 兼容）</div>
+      <label for="aiBase">Base URL</label>
+      <input id="aiBase" type="text" placeholder="https://api.deepseek.com" autocomplete="off">
+      <label for="aiKey">API Key</label>
+      <input id="aiKey" type="password" placeholder="sk-..." autocomplete="off">
+      <label for="aiModel">模型</label>
+      <input id="aiModel" type="text" placeholder="deepseek-chat" autocomplete="off">
+      <div class="aiRow">
+        <label class="aiCheck"><input type="checkbox" id="aiVoice" checked> 语音朗读</label>
+        <button id="aiSave">保存</button>
+        <button id="aiClose">关闭</button>
+      </div>
+      <div class="aiTip">Key 只存在你的手机本地，直接发给你填的服务商，不会上传；别填余额很大的 Key。不填也能玩离线版。每次 AI 回复消耗 1 点 ⚡ 算力，点左下角喂 Token 补充。</div>
+    </div>
+
+    <div id="hint">戳我 · 长按摸头 · 拖/扔 · 喂 Token 算力 ｜ 底部和我聊天</div>
   </main>
 </div>
 
@@ -331,6 +375,7 @@
   deskClose.addEventListener('click', function () { try { window.PetNative.closeOverlay(); } catch (e) {} });
   var panel = $('#panel'), skinTray = $('#skinTray'), pTime = $('#pTime'), pSub = $('#pSub'), pWeather = $('#pWeather'), noteInput = $('#noteInput');
   var foodBar = $('#foodBar');
+  var aiPanel = $('#aiPanel'), aiBtn = $('#aiBtn'), aiBase = $('#aiBase'), aiKey = $('#aiKey'), aiModel = $('#aiModel'), aiVoice = $('#aiVoice'), aiSave = $('#aiSave'), aiClose = $('#aiClose'), chatInput = $('#chatInput'), chatSend = $('#chatSend'), computeEl = $('#compute');
 
   var userInteracted = false;
   window.addEventListener('pointerdown', function () { userInteracted = true; }, true);
@@ -876,23 +921,151 @@
     if (r.m === 'shy' || r.m === 'happy') spawnFloat('♥', undefined, undefined, 'heart');
   }
 
-  /* ================= 喂食 ================= */
-  var EAT_LINES = ['啊呜…好吃！', '咔嚓咔嚓～好香！', '谢谢投喂！最喜欢你了～', '嘿嘿，再来一个！', '呜…好幸福～'];
+  /* ================= 算力 & AI ================= */
+  var compute = 5;
+  try { var c0 = parseInt(localStorage.getItem('xiaods-compute') || '5', 10); if (!isNaN(c0)) compute = c0; } catch (e) {}
+  function setCompute(n) {
+    compute = Math.max(0, n);
+    try { localStorage.setItem('xiaods-compute', String(compute)); } catch (e) {}
+    if (computeEl) computeEl.textContent = compute;
+  }
+  function updateCompute(n) {
+    setCompute(compute + n);
+    try { var m = $('#meter'); m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); setTimeout(function(){ m.classList.remove('pop'); }, 220); } catch (e) {}
+  }
+  var AI = { base: 'https://api.deepseek.com', key: '', model: 'deepseek-chat', voice: true };
+  try { var s0 = JSON.parse(localStorage.getItem('xiaods-ai') || 'null'); if (s0) { AI.base = s0.base || AI.base; AI.key = s0.key || ''; AI.model = s0.model || AI.model; AI.voice = s0.voice !== false; } } catch (e) {}
+  var aiOpen = false;
+  function openAIPanel() {
+    aiPanel.classList.add('open'); aiOpen = true;
+    aiBase.value = AI.base; aiKey.value = AI.key; aiModel.value = AI.model; aiVoice.checked = !!AI.voice;
+    closeTray(); closePanel(); closeAIPanel();
+  }
+  function closeAIPanel() { aiPanel.classList.remove('open'); aiOpen = false; }
+  aiSave.addEventListener('click', function () {
+    AI.base = (aiBase.value || '').trim() || 'https://api.deepseek.com';
+    AI.key = (aiKey.value || '').trim();
+    AI.model = (aiModel.value || '').trim() || 'deepseek-chat';
+    AI.voice = !!(aiVoice && aiVoice.checked);
+    try { localStorage.setItem('xiaods-ai', JSON.stringify(AI)); } catch (e) {}
+    closeAIPanel();
+    setMood('happy', 1500);
+    say(AI.key ? '接入好啦～来和我说话吧！' : '先不接 API 也行，我陪你离线聊～', 2000);
+    beep(660, 0.07, 'triangle', 0.06);
+  });
+  aiClose.addEventListener('click', closeAIPanel);
+  aiBtn.addEventListener('click', function () { if (aiOpen) closeAIPanel(); else openAIPanel(); });
+
+  function speak(text) {
+    if (!AI.voice || !audioOn) return;
+    try {
+      if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return;
+      var t = String(text).replace(/[～~…]/g, '').slice(0, 100);
+      if (!t) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'zh-CN'; u.rate = 1.12; u.pitch = 1.35;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  var AI_SYSTEM = '你是「小ds」，一只住在手机上的蓝白小机器人桌宠，性格软萌黏人、有点小傲娇、聪明爱撒娇。用简短可爱中文回复，1到2句、不超过45字，可带一点颜文字。必须只输出一个 JSON 对象，不要 markdown：{"reply":"你说的话","emotion":"happy|shy|love|angry|surprised|dizzy|sleepy|neutral","action":"squish|bounce|wink|spark|none"}。根据用户的话选 emotion 和 action：正常聊天用 happy 或 shy，被夸用 love，被欺负用 angry 或 dizzy，困了用 sleepy。';
+  var OFFLINE = [
+    ['你好|嗨|hi|hello|在吗|在不在', '在的在的！随时待命～'],
+    ['吃|饿|饭|零食', '给我喂点 Token 算力就好啦⚡'],
+    ['累|困|睡|晚安', '辛苦啦…早点休息，我陪你待着～'],
+    ['喜欢|爱你|可爱|帅', '嘿嘿…突然这么说，我会害羞的啦～'],
+    ['你是谁|名字|介绍', '我是小ds，住在你手机里的小机器人桌宠！'],
+    ['天气|下雨|冷|热', '出门前记得看一眼挂件里的天气哦～'],
+    ['token|算力|api|模型', '点右边 ⚙️ 接入 API，我就能用真 AI 陪你聊天啦！']
+  ];
+  function offlineReply(text) {
+    cancelWalk(); resetIdle(); clearTimeout(revertT);
+    var r = null;
+    for (var i = 0; i < OFFLINE.length; i++) if (new RegExp(OFFLINE[i][0], 'i').test(text)) { r = OFFLINE[i][1]; break; }
+    if (!r) r = ['唔…我是离线小ds，点右边⚙️接入 API 我会更聪明哦～', '嘿嘿，我听着呢～', '嗯嗯！然后呢然后呢？', '这个我还没学会…接入 API 试试？'][Math.floor(Math.random() * 4)];
+    setMood('happy', 2000);
+    say(r, 3000);
+    speak(r);
+    updateBond(1);
+    beep(680, 0.06, 'triangle', 0.05);
+  }
+  function handleAIReply(content) {
+    var data = null;
+    try { var m = String(content).match(/\{[\s\S]*\}/); data = JSON.parse(m ? m[0] : content); } catch (e) {}
+    var reply, emo = 'happy', act = 'none';
+    if (data && typeof data === 'object') { reply = data.reply || data.text || ''; emo = data.emotion || data.mood || 'happy'; act = data.action || 'none'; } else { reply = content; }
+    reply = String(reply || '…').slice(0, 90);
+    if (MOODS.indexOf(emo) < 0) emo = 'happy';
+    cancelWalk(); resetIdle(); clearTimeout(revertT);
+    setMood(emo, 2800);
+    if (act && act !== 'none') { try { playFx(act); } catch (e) {} }
+    updateBond(1);
+    say(reply, 4200);
+    speak(reply);
+    spawnFloat('⚡', 0.5, 0.1, 'star');
+  }
+  function aiChat(text) {
+    text = String(text || '').trim();
+    if (!text) return;
+    if (!AI.key) { offlineReply(text); return; }
+    if (compute <= 0) { setMood('sleepy', 2500); say('算力用完啦…喂我点 Token 吧⚡', 2200); speak('算力用完啦，喂我点 token 吧'); return; }
+    updateCompute(-1);
+    cancelWalk(); resetIdle();
+    setMood('neutral');
+    say('让我想想…', 1500);
+    chatSend.disabled = true;
+    var url = AI.base.replace(/\/+$/, '') + '/chat/completions';
+    var sys = AI_SYSTEM + ' 当前状态：好感度' + bond + '，算力' + compute + '，现在' + new Date().getHours() + '点。';
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + AI.key },
+      body: JSON.stringify({ model: AI.model || 'deepseek-chat', messages: [{ role: 'system', content: sys }, { role: 'user', content: text }], temperature: 0.9, max_tokens: 200 })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + String(t).slice(0, 60));
+        return JSON.parse(t);
+      });
+    }).then(function (j) {
+      chatSend.disabled = false;
+      var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      handleAIReply(c || '');
+    }).catch(function (err) {
+      chatSend.disabled = false;
+      updateCompute(1);
+      cancelWalk(); resetIdle(); clearTimeout(revertT);
+      setMood('dizzy', 1500);
+      say('接口出错了…' + String((err && err.message) || '网络').slice(0, 36), 2600);
+    });
+  }
+  function sendChat() {
+    var v = (chatInput.value || '').trim();
+    if (!v) return;
+    chatInput.value = '';
+    aiChat(v);
+  }
+  chatSend.addEventListener('click', sendChat);
+  chatInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendChat(); } });
+
+  /* ================= 喂 Token 算力 ================= */
+  var EAT_LINES = ['啊呜…Token 真香！', '咔嚓咔嚓…算力+', '谢谢投喂！算力满满～', '嘿嘿，算力到账，再来一份！', '呜…能量充满啦～'];
   var eatIdx = 0;
-  function eat(food) {
-    resetIdle();
+  function eat(food, gain) {
+    resetIdle(); cancelWalk();
     setMood('happy', 1700);
     mouthEl.setAttribute('d', MOUTH.open.d);
     mouthEl.classList.add('fill');
-    say(EAT_LINES[eatIdx++ % EAT_LINES.length], 1600);
-    updateBond(3);
+    var line = EAT_LINES[eatIdx++ % EAT_LINES.length];
+    if (/\+$/.test(line)) line += (gain || 1) + '⚡';
+    say(line, 1700);
+    updateBond(2);
+    updateCompute(gain || 1);
     crunch();
     retrigger(gHead, 'squish', 450);
-    spawnFloat('♥', 0.5, 0.16, 'heart');
-    spawnFloat('✦', 0.38, 0.22, 'star');
-    spawnFloat('✦', 0.62, 0.24, 'star');
+    spawnFloat('+' + (gain || 1) + '⚡', 0.5, 0.14, 'star');
+    spawnFloat('♥', 0.5, 0.2, 'heart');
   }
-  function feed(btn, food) {
+  function feed(btn, food, gain) {
     cancelWalk();
     leaveEdge(false);
     if (pos.air) { pos.air = false; stopPhys(); petWrap.classList.remove('air'); pos.y = 0; pos.vy = 0; pos.vx = 0; pos.rot = 0; applyPos(); }
@@ -906,10 +1079,10 @@
     stage.appendChild(el);
     beep(700, 0.06, 'triangle', 0.05);
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.style.left = tp.x + 'px'; el.style.top = tp.y + 'px'; }); });
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); eat(food); }, 480);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); eat(food, gain); }, 480);
   }
   Array.prototype.forEach.call(foodBar.querySelectorAll('.food'), function (btn) {
-    btn.addEventListener('click', function () { feed(btn, btn.dataset.food || '🍎'); });
+    btn.addEventListener('click', function () { feed(btn, btn.dataset.food || '⚡', parseInt(btn.dataset.gain || '1', 10)); });
   });
 
   /* ================= 拖拽 / 扔 ================= */
@@ -1123,6 +1296,7 @@
     var closest = function (sel) { return t && t.closest ? t.closest(sel) : null; };
     if (panelOpen && !closest('#panel') && !closest('#widgetBtn')) closePanel();
     if (trayOpen && !closest('#skinTray') && !closest('#skinBtn')) closeTray();
+    if (aiOpen && !closest('#aiPanel') && !closest('#aiBtn')) closeAIPanel();
   }, true);
 
   /* ================= 随机眨眼 ================= */
@@ -1144,6 +1318,7 @@
   loadSkin();
   setMood('neutral');
   updateBond(0);
+  setCompute(compute);
   applyPos();
   resetIdle();
   var h0 = new Date().getHours();
