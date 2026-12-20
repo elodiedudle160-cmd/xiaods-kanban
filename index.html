@@ -25,7 +25,7 @@
   .bg i:nth-child(5) { left: 88%; top: 46%; animation-delay: 1.6s; }
   .bg i:nth-child(6) { left: 8%; top: 66%; animation-delay: .9s; width: 4px; height: 4px; }
   @keyframes tw { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
-  header { position: relative; z-index: 2; padding: 26px 22px 0; }
+  header { position: relative; z-index: 2; padding: 26px 22px 0; pointer-events: none; }
   .kicker { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #c86a8f;
     background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.95);
     padding: 4px 11px; border-radius: 999px; box-shadow: 0 2px 8px rgba(200,120,160,.12); }
@@ -36,8 +36,22 @@
     font-size: 12px; letter-spacing: 5px; color: #c193a9; opacity: .75; user-select: none; }
   footer { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 10px;
     color: #9aa2c2; z-index: 3; padding: 0 14px; line-height: 1.5; pointer-events: none; }
-  footer a { color: #9aa2c2; }
-  @media (max-width: 480px) { header { padding: 20px 16px 0; } h1 { font-size: 23px; } .sub { max-width: 70%; font-size: 12px; } .note { display: none; } }
+  #petWrap { position: fixed; right: 0; bottom: 0; z-index: 10; touch-action: none; user-select: none;
+    -webkit-user-select: none; cursor: grab; }
+  #petWrap:active { cursor: grabbing; }
+  #cv { display: block; }
+  #bubble { position: absolute; left: 50%; top: -8px; transform: translate(-50%, -100%) scale(.85);
+    opacity: 0; pointer-events: none; background: #fff; color: #33456b; font-size: 13px; font-weight: 600;
+    padding: 8px 13px; border-radius: 15px; border: 1.5px solid #f3d3e2; box-shadow: 0 8px 20px rgba(160,110,140,.2);
+    max-width: 74vw; text-align: center; line-height: 1.35; white-space: nowrap; z-index: 11;
+    transition: opacity .2s ease, transform .24s cubic-bezier(.34,1.56,.64,1); }
+  #bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 11px; height: 11px;
+    background: #fff; border-right: 1.5px solid #f3d3e2; border-bottom: 1.5px solid #f3d3e2;
+    transform: translateX(-50%) rotate(45deg); }
+  #bubble.show { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  #dbg { position: fixed; left: 4px; top: 4px; z-index: 99999; color: #c00; background: rgba(255,255,255,.92);
+    font-size: 9px; max-width: 96vw; max-height: 45vh; overflow: auto; margin: 0; padding: 2px; white-space: pre-wrap; }
+  @media (max-width: 480px) { header { padding: 20px 16px 0; } h1 { font-size: 23px; } .sub { max-width: 62%; font-size: 12px; } .note { display: none; } footer { font-size: 9px; } }
 </style>
 </head>
 <body>
@@ -45,59 +59,143 @@
 <header>
   <span class="kicker">LIVE2D · 看板郎</span>
   <h1>你的看板郎 <em>小ds</em></h1>
-  <p class="sub">戳一戳他 ／ 悬停或点开菜单 · 会动、会说话、还能换表情哦～</p>
+  <p class="sub">戳一戳他 · 按住可以拖到别处 · 眼睛会跟着你转～</p>
 </header>
 <div class="note">摸鱼也要有帅哥陪</div>
-<footer>模型：Live2D 官方免费示例「Natori」© Live2D Inc.（Free Material License）<br>组件：l2d-widget（MIT）</footer>
+
+<div id="petWrap">
+  <div id="bubble">欢迎光临～我是小ds。</div>
+  <canvas id="cv"></canvas>
+</div>
+
+<footer>模型：Live2D 官方免费示例「Natori」© Live2D Inc.（Free Material License）<br>引擎：pixi-live2d-display / PixiJS（MIT）· Live2D Cubism Core</footer>
+
 <script>
 window.__dbg = [];
-function dbg(m){ window.__dbg.push(String(m)); var el=document.getElementById('dbg'); if(!el){ el=document.createElement('pre'); el.id='dbg'; el.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;color:#c00;background:rgba(255,255,255,.92);font-size:9px;max-width:96vw;max-height:45vh;overflow:auto;margin:0;padding:2px;white-space:pre-wrap;'; document.body.appendChild(el);} el.textContent = window.__dbg.slice(-14).join('\n'); }
-window.addEventListener('error', function(e){ dbg('ERR:'+(e.message||'')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||'')); });
-window.addEventListener('unhandledrejection', function(e){ dbg('REJ:'+(e.reason && (e.reason.message||e.reason)) ); });
-var _ce=console.error, _cw=console.warn;
-console.error=function(){ dbg('E:'+Array.prototype.join.call(arguments,' ')); _ce.apply(console, arguments); };
-console.warn=function(){ dbg('W:'+Array.prototype.join.call(arguments,' ')); _cw.apply(console, arguments); };
+function dbg(m) {
+  window.__dbg.push(String(m));
+  if (!/[?&]debug=1/.test(location.search)) return;
+  var el = document.getElementById('dbg');
+  if (!el) { el = document.createElement('pre'); el.id = 'dbg'; document.body.appendChild(el); }
+  el.textContent = window.__dbg.slice(-14).join('\n');
+}
+window.addEventListener('error', function (e) { dbg('ERR:' + (e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')); });
+window.addEventListener('unhandledrejection', function (e) { dbg('REJ:' + (e.reason && (e.reason.message || e.reason))); });
 </script>
-<script src="l2d/dist/index.min.js"></script>
+<script src="lib/pixi.min.js"></script>
+<script src="lib/live2dcubismcore.min.js"></script>
+<script src="lib/cubism4.min.js"></script>
 <script>
 (function () {
-  if (!window.L2D_WIDGET || !window.L2D_WIDGET.createWidget) return;
+  var wrap = document.getElementById('petWrap');
+  var canvas = document.getElementById('cv');
+  var bubble = document.getElementById('bubble');
   var small = window.innerWidth < 560;
-  var size = small
-    ? { width: Math.round(window.innerWidth * 0.98), height: Math.round(Math.min(window.innerHeight * 0.75, 560)) }
-    : { width: 470, height: 640 };
-  var _w = window.L2D_WIDGET.createWidget({
-    model: {
-      path: 'models/Natori/Natori.model3.json',
-      logLevel: 'trace',
-      tips: {
-        welcomeMessage: ['欢迎光临～我是小ds，你的看板郎。', '嗨，今天也来看我啦？'],
-        messages: [
-          '记得喝水呀，姐姐～',
-          '别一直盯着我看啦…会害羞的。',
-          '累了的话，就摸摸我的头休息一下。',
-          '你在忙什么呀？',
-          '摸鱼时间到～',
-          '点我可以打开菜单哦。',
-          '要不要一起发呆？',
-          '今天也要开心哦！'
-        ],
-        duration: 4200,
-        interval: 6000,
-        typing: { speed: 70 }
-      }
-    },
-    position: 'bottom-right',
-    size: size,
-    transitionType: 'fade',
-    transitionDuration: 1200,
-    primaryColor: 'rgba(226, 109, 152, 0.92)'
+  var W = small ? Math.round(Math.min(window.innerWidth * 0.98, 520)) : 470;
+  var H = small ? Math.round(Math.min(window.innerHeight * 0.72, 620)) : 640;
+  wrap.style.width = W + 'px';
+  wrap.style.height = H + 'px';
+
+  var app = new PIXI.Application({
+    view: canvas, width: W, height: H, backgroundAlpha: 0, antialias: true,
+    resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true
   });
-  try {
-    _w.l2d.on('loadstart', function(n){ dbg('loadstart '+n); });
-    _w.l2d.on('loadprogress', function(l,t,f){ dbg('progress '+l+'/'+t+' '+f); });
-    _w.l2d.on('loaded', function(){ dbg('LOADED'); });
-  } catch(e) { dbg('bind='+e); }
+
+  var model = null;
+  var sayT = 0, exprT = 0, lastReaction = 0;
+  var LINES = ['记得喝水呀，姐姐～', '别一直盯着我看啦…会害羞的。', '累了的话，就戳戳我休息一下。', '你在忙什么呀？', '摸鱼时间到～', '要不要一起发呆？', '今天也要开心哦！', '我就在右下角陪着你。'];
+  var CLICK_LINES = ['呜…别戳那里啦！', '嘿嘿…有点痒～', '再戳就要害羞了…', '嗯？想我了？', '喂…看够了吗？', '哼，只准戳一下下。', '姐姐的手好暖…', '啊、别突然碰我…'];
+  var EXPR = [1, 4, 5, 1, 4, 0, 3];
+  var EXPR_NAME = ['angry', 'blushing', 'normal', 'sad', 'smile', 'surprised'];
+
+  function say(text, ms) {
+    bubble.textContent = text;
+    bubble.classList.remove('show');
+    void bubble.offsetWidth;
+    bubble.classList.add('show');
+    clearTimeout(sayT);
+    sayT = setTimeout(function () { bubble.classList.remove('show'); }, ms || 3600);
+  }
+
+  function react() {
+    if (!model) return;
+    var now = Date.now();
+    if (now - lastReaction < 250) return;
+    lastReaction = now;
+    say(CLICK_LINES[Math.floor(Math.random() * CLICK_LINES.length)], 3200);
+    try {
+      var e = EXPR[Math.floor(Math.random() * EXPR.length)];
+      model.expression(e);
+      clearTimeout(exprT);
+      exprT = setTimeout(function () { if (model) model.expression(2); }, 3400);
+    } catch (err) { dbg('expr=' + err); }
+    try { model.motion('TapBody', Math.floor(Math.random() * 5)); } catch (err) { dbg('motion=' + err); }
+  }
+
+  PIXI.live2d.Live2DModel.from('models/Natori/Natori.model3.json', { autoUpdate: true }).then(function (m) {
+    model = m;
+    model.anchor.set(0.5, 1);
+    app.stage.addChild(model);
+    model.scale.set(1);
+    var s = Math.min(W / model.width, H / model.height) * 0.98;
+    model.scale.set(s);
+    model.x = W / 2;
+    model.y = H;
+    dbg('LOADED ' + Math.round(model.width) + 'x' + Math.round(model.height));
+    setTimeout(function () { say('欢迎光临～我是小ds，你的看板郎。', 3800); }, 500);
+    setInterval(function () {
+      if (wrap.matches(':active')) return;
+      if (bubble.classList.contains('show') && bubble.textContent !== '') return;
+      say(LINES[Math.floor(Math.random() * LINES.length)], 3600);
+    }, 6500);
+  }).catch(function (e) {
+    dbg('LOADFAIL ' + (e && (e.message || e)));
+    say('加载失败了…刷新试试～', 4000);
+  });
+
+  // 眼睛跟随
+  window.addEventListener('pointermove', function (e) {
+    if (!model) return;
+    var r = wrap.getBoundingClientRect();
+    model.focus(e.clientX - r.left, e.clientY - r.top);
+  });
+
+  // 拖动 & 点击互动
+  var drag = { on: false, moved: false, sx: 0, sy: 0, ox: 0, oy: 0, id: null };
+  wrap.addEventListener('pointerdown', function (e) {
+    drag.on = true; drag.moved = false; drag.sx = e.clientX; drag.sy = e.clientY;
+    var r = wrap.getBoundingClientRect();
+    drag.ox = r.left; drag.oy = r.top;
+    drag.id = e.pointerId;
+    try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  wrap.addEventListener('pointermove', function (e) {
+    if (!drag.on) return;
+    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true;
+    if (drag.moved) {
+      var maxL = window.innerWidth - wrap.offsetWidth * 0.6;
+      var maxT = window.innerHeight - wrap.offsetHeight;
+      wrap.style.left = Math.max(-wrap.offsetWidth * 0.4, Math.min(maxL, drag.ox + dx)) + 'px';
+      wrap.style.top = Math.max(0, Math.min(Math.max(0, maxT), drag.oy + dy)) + 'px';
+      wrap.style.right = 'auto';
+      wrap.style.bottom = 'auto';
+    }
+  });
+  function endDrag(e) {
+    if (!drag.on) return;
+    drag.on = false;
+    if (drag.moved) return;
+    if (!model) return;
+    var r = wrap.getBoundingClientRect();
+    var hits = [];
+    try { hits = model.hitTest(e.clientX - r.left, e.clientY - r.top); } catch (err) {}
+    dbg('hit ' + JSON.stringify(hits));
+    react();
+  }
+  wrap.addEventListener('pointerup', endDrag);
+  wrap.addEventListener('pointercancel', function () { drag.on = false; });
 })();
 </script>
 </body>
