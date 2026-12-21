@@ -43,10 +43,10 @@
   #bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 11px; height: 11px; background: #fff;
     border-right: 1.5px solid #c9dcff; border-bottom: 1.5px solid #c9dcff; transform: translateX(-50%) rotate(45deg); }
   #bubble.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-  #shadow { position: absolute; left: 50%; bottom: 116px; width: min(22vw, 92px); height: 14px; border-radius: 50%;
+  #shadow { position: absolute; left: 50%; bottom: 110px; width: min(22vw, 92px); height: 14px; border-radius: 50%;
     background: radial-gradient(ellipse, rgba(60,90,150,.36), rgba(60,90,150,0) 70%); filter: blur(3px); pointer-events: none; z-index: 2;
     transform: translate(-50%, 0); will-change: transform, opacity; }
-  #petWrap { position: absolute; left: 50%; bottom: 124px; width: min(56vw, 230px); height: min(88vw, 330px); transform-origin: 50% 100%;
+  #petWrap { position: absolute; left: 50%; bottom: 118px; width: min(86vw, 330px); height: min(86vw, 330px); transform-origin: 50% 100%;
     z-index: 3; will-change: transform; touch-action: none; cursor: grab; }
   #petWrap:active { cursor: grabbing; }
   #petInner { width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; transform-origin: 50% 100%; }
@@ -151,7 +151,7 @@
   <main id="stage">
     <div id="bubble">戳戳我试试～</div>
     <div id="shadow"></div>
-    <div id="petWrap"><div id="petInner"><img id="petImg" src="pet/0.png" alt="小ds" draggable="false"></div></div>
+    <div id="petWrap"><div id="petInner"><img id="petImg" src="pet/0.png?v=3" alt="小ds" draggable="false"></div></div>
 
     <div class="sideBtns">
       <button id="aiBtn" aria-label="AI 接入">⚙️</button>
@@ -211,7 +211,7 @@
   var foodBar = $('#foodBar');
 
   // 预加载精灵图
-  for (var pi = 0; pi < 8; pi++) { var im = new Image(); im.src = 'pet/' + pi + '.png'; }
+  for (var pi = 0; pi < 8; pi++) { var im = new Image(); im.src = 'pet/' + pi + '.png?v=3'; }
   /* ================= 帧动画 ================= */
   var ANIMS = {
     wave: { base: 'frames/wave/', n: 8, fps: 10 },
@@ -222,18 +222,18 @@
     love: { base: 'frames/love/', n: 4, fps: 6 },
     sleep: { base: 'frames/sleep/', n: 4, fps: 4 }
   };
-  for (var an in ANIMS) { for (var fi = 0; fi < ANIMS[an].n; fi++) { var fim = new Image(); fim.src = ANIMS[an].base + fi + '.webp'; } }
+  for (var an in ANIMS) { for (var fi = 0; fi < ANIMS[an].n; fi++) { var fim = new Image(); fim.src = ANIMS[an].base + fi + '.webp?v=3'; } }
   var animName = null, animTimer = 0, animIdx = 0;
   function stopAnim() { if (animTimer) { clearInterval(animTimer); animTimer = 0; } animName = null; }
   function playAnim(name, loops, onEnd) {
     var a = ANIMS[name]; if (!a) return false;
     stopAnim();
     animName = name; animIdx = 0; curSprite = -1;
-    petImg.src = a.base + '0.webp';
+    petImg.src = a.base + '0.webp?v=3';
     var ticks = 0, total = loops > 0 ? a.n * loops : 0;
     animTimer = setInterval(function () {
       ticks++; animIdx = (animIdx + 1) % a.n;
-      petImg.src = a.base + animIdx + '.webp';
+      petImg.src = a.base + animIdx + '.webp?v=3';
       if (total && ticks >= total) {
         stopAnim(); curSprite = -1;
         setSprite(MOOD_SPRITE[curMood] || 0);
@@ -335,7 +335,7 @@
   var MOOD_SPRITE = { neutral: 0, happy: 1, love: 1, shy: 2, angry: 3, surprised: 4, sleepy: 5, dizzy: 5 };
   var MOODS = ['neutral', 'happy', 'shy', 'surprised', 'angry', 'dizzy', 'sleepy', 'love'];
   var curSprite = 0;
-  function setSprite(i) { if (animName) return; if (curSprite === i) return; curSprite = i; petImg.src = 'pet/' + i + '.png'; }
+  function setSprite(i) { if (animName) return; if (curSprite === i) return; curSprite = i; petImg.src = 'pet/' + i + '.png?v=3'; }
   function showSprite(i, ms) {
     stopAnim();
     clearTimeout(spriteT);
@@ -751,8 +751,8 @@
     if (Math.abs(vx) > 5 || Math.abs(vy) > 5) { whoosh(); updateBond(1); }
   }
   function zoneAt(rx, ry) {
-    if (ry < 0.3) return 'head';
-    if (ry < 0.52) { if (rx < 0.36 || rx > 0.64) return 'cheek'; return 'face'; }
+    if (ry < 0.36) return 'head';
+    if (ry < 0.58) { if (rx < 0.36 || rx > 0.64) return 'cheek'; return 'face'; }
     return 'body';
   }
   petWrap.addEventListener('pointerdown', function (e) {
