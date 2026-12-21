@@ -151,7 +151,7 @@
   <main id="stage">
     <div id="bubble">戳戳我试试～</div>
     <div id="shadow"></div>
-    <div id="petWrap"><div id="petInner"><img id="petImg" src="pet/0.png?v=3" alt="小ds" draggable="false"></div></div>
+    <div id="petWrap"><div id="petInner"><img id="petImg" src="pet/0.png?v=4" alt="小ds" draggable="false"></div></div>
 
     <div class="sideBtns">
       <button id="aiBtn" aria-label="AI 接入">⚙️</button>
@@ -211,7 +211,7 @@
   var foodBar = $('#foodBar');
 
   // 预加载精灵图
-  for (var pi = 0; pi < 8; pi++) { var im = new Image(); im.src = 'pet/' + pi + '.png?v=3'; }
+  for (var pi = 0; pi < 8; pi++) { var im = new Image(); im.src = 'pet/' + pi + '.png?v=4'; }
   /* ================= 帧动画 ================= */
   var ANIMS = {
     wave: { base: 'frames/wave/', n: 8, fps: 10 },
@@ -222,18 +222,18 @@
     love: { base: 'frames/love/', n: 4, fps: 6 },
     sleep: { base: 'frames/sleep/', n: 4, fps: 4 }
   };
-  for (var an in ANIMS) { for (var fi = 0; fi < ANIMS[an].n; fi++) { var fim = new Image(); fim.src = ANIMS[an].base + fi + '.webp?v=3'; } }
+  for (var an in ANIMS) { for (var fi = 0; fi < ANIMS[an].n; fi++) { var fim = new Image(); fim.src = ANIMS[an].base + fi + '.webp?v=4'; } }
   var animName = null, animTimer = 0, animIdx = 0;
   function stopAnim() { if (animTimer) { clearInterval(animTimer); animTimer = 0; } animName = null; }
   function playAnim(name, loops, onEnd) {
     var a = ANIMS[name]; if (!a) return false;
     stopAnim();
     animName = name; animIdx = 0; curSprite = -1;
-    petImg.src = a.base + '0.webp?v=3';
+    petImg.src = a.base + '0.webp?v=4';
     var ticks = 0, total = loops > 0 ? a.n * loops : 0;
     animTimer = setInterval(function () {
       ticks++; animIdx = (animIdx + 1) % a.n;
-      petImg.src = a.base + animIdx + '.webp?v=3';
+      petImg.src = a.base + animIdx + '.webp?v=4';
       if (total && ticks >= total) {
         stopAnim(); curSprite = -1;
         setSprite(MOOD_SPRITE[curMood] || 0);
@@ -335,7 +335,7 @@
   var MOOD_SPRITE = { neutral: 0, happy: 1, love: 1, shy: 2, angry: 3, surprised: 4, sleepy: 5, dizzy: 5 };
   var MOODS = ['neutral', 'happy', 'shy', 'surprised', 'angry', 'dizzy', 'sleepy', 'love'];
   var curSprite = 0;
-  function setSprite(i) { if (animName) return; if (curSprite === i) return; curSprite = i; petImg.src = 'pet/' + i + '.png?v=3'; }
+  function setSprite(i) { if (animName) return; if (curSprite === i) return; curSprite = i; petImg.src = 'pet/' + i + '.png?v=4'; }
   function showSprite(i, ms) {
     stopAnim();
     clearTimeout(spriteT);
