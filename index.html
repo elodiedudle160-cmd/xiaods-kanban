@@ -46,11 +46,11 @@
   #shadow { position: absolute; left: 50%; bottom: 116px; width: min(22vw, 92px); height: 14px; border-radius: 50%;
     background: radial-gradient(ellipse, rgba(60,90,150,.36), rgba(60,90,150,0) 70%); filter: blur(3px); pointer-events: none; z-index: 2;
     transform: translate(-50%, 0); will-change: transform, opacity; }
-  #petWrap { position: absolute; left: 50%; bottom: 124px; width: min(46vw, 190px); height: min(74vw, 310px); transform-origin: 50% 100%;
+  #petWrap { position: absolute; left: 50%; bottom: 124px; width: min(56vw, 230px); height: min(88vw, 330px); transform-origin: 50% 100%;
     z-index: 3; will-change: transform; touch-action: none; cursor: grab; }
   #petWrap:active { cursor: grabbing; }
   #petInner { width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; transform-origin: 50% 100%; }
-  #petImg { height: 100%; max-width: 100%; width: auto; display: block; object-fit: contain; pointer-events: none; user-select: none;
+  #petImg { height: 100%; max-width: none; width: auto; display: block; object-fit: contain; pointer-events: none; user-select: none;
     -webkit-user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 6px 10px rgba(60,80,140,.18));
     transform-origin: 50% 96%; animation: breathe 3.2s ease-in-out infinite; }
   @keyframes breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.015); } }
@@ -212,6 +212,36 @@
 
   // 预加载精灵图
   for (var pi = 0; pi < 8; pi++) { var im = new Image(); im.src = 'pet/' + pi + '.png'; }
+  /* ================= 帧动画 ================= */
+  var ANIMS = {
+    wave: { base: 'frames/wave/', n: 8, fps: 10 },
+    walk: { base: 'frames/walk/', n: 8, fps: 10 },
+    dance: { base: 'frames/dance/', n: 10, fps: 10 },
+    angry: { base: 'frames/angry/', n: 6, fps: 9 },
+    eat: { base: 'frames/eat/', n: 6, fps: 8 },
+    love: { base: 'frames/love/', n: 4, fps: 6 },
+    sleep: { base: 'frames/sleep/', n: 4, fps: 4 }
+  };
+  for (var an in ANIMS) { for (var fi = 0; fi < ANIMS[an].n; fi++) { var fim = new Image(); fim.src = ANIMS[an].base + fi + '.webp'; } }
+  var animName = null, animTimer = 0, animIdx = 0;
+  function stopAnim() { if (animTimer) { clearInterval(animTimer); animTimer = 0; } animName = null; }
+  function playAnim(name, loops, onEnd) {
+    var a = ANIMS[name]; if (!a) return false;
+    stopAnim();
+    animName = name; animIdx = 0; curSprite = -1;
+    petImg.src = a.base + '0.webp';
+    var ticks = 0, total = loops > 0 ? a.n * loops : 0;
+    animTimer = setInterval(function () {
+      ticks++; animIdx = (animIdx + 1) % a.n;
+      petImg.src = a.base + animIdx + '.webp';
+      if (total && ticks >= total) {
+        stopAnim(); curSprite = -1;
+        setSprite(MOOD_SPRITE[curMood] || 0);
+        if (onEnd) onEnd();
+      }
+    }, 1000 / a.fps);
+    return true;
+  }
 
   /* ================= 音效 ================= */
   var userInteracted = false, audioOn = true, actx = null;
@@ -305,8 +335,9 @@
   var MOOD_SPRITE = { neutral: 0, happy: 1, love: 1, shy: 2, angry: 3, surprised: 4, sleepy: 5, dizzy: 5 };
   var MOODS = ['neutral', 'happy', 'shy', 'surprised', 'angry', 'dizzy', 'sleepy', 'love'];
   var curSprite = 0;
-  function setSprite(i) { if (curSprite === i) return; curSprite = i; petImg.src = 'pet/' + i + '.png'; }
+  function setSprite(i) { if (animName) return; if (curSprite === i) return; curSprite = i; petImg.src = 'pet/' + i + '.png'; }
   function showSprite(i, ms) {
+    stopAnim();
     clearTimeout(spriteT);
     setSprite(i);
     if (ms) spriteT = setTimeout(function () { setSprite(MOOD_SPRITE[curMood] || 0); }, ms);
@@ -314,6 +345,7 @@
   var sleeping = false, petting = false, revertT = 0, idleT = 0, zzzT = 0;
   function setMood(m, revertMs) {
     curMood = m;
+    stopAnim();
     clearTimeout(spriteT);
     setSprite(MOOD_SPRITE[m] || 0);
     clearTimeout(revertT);
@@ -447,7 +479,7 @@
     if (pos.x < -b.xMax - 8) walkTo(-b.xMax, null);
     else if (pos.x > b.xMax + 8) walkTo(b.xMax, null);
   }
-  function cancelWalk() { if (walking) { cancelAnimationFrame(walking.raf); walking = null; petWrap.classList.remove('walking'); } }
+  function cancelWalk() { if (walking) { cancelAnimationFrame(walking.raf); walking = null; } if (animName === 'walk') { stopAnim(); curSprite = -1; setSprite(MOOD_SPRITE[curMood] || 0); } }
   function walkTo(target, onDone) {
     clearActs(); cancelWalk();
     petWrap.classList.remove('sliding');
@@ -458,7 +490,7 @@
     var t0 = performance.now();
     var state = { raf: 0 };
     walking = state;
-    petWrap.classList.add('walking');
+    playAnim('walk', 0);
     var step = function (t) {
       if (walking !== state) return;
       var k = Math.min(1, (t - t0) / dur);
@@ -468,8 +500,9 @@
       applyPos();
       if (k < 1) state.raf = requestAnimationFrame(step);
       else {
-        walking = null; petWrap.classList.remove('walking');
+        walking = null;
         pos.x = target; pos.y = 0; pos.rot = 0; applyPos();
+        if (animName === 'walk') { stopAnim(); curSprite = -1; setSprite(MOOD_SPRITE[curMood] || 0); }
         duangSquash(); boing(0.35);
         if (onDone) onDone();
       }
@@ -531,8 +564,8 @@
       if (Math.abs(target - pos.x) > 30) { walkTo(target, null); return; }
     }
     if (r > 0.8) {
-      setMood('happy', 1500);
-      showSprite(7, 1500);
+      setMood('happy', 1800);
+      playAnim('wave', 1);
       say('顺便挥挥手～', 1800);
       return;
     }
@@ -542,6 +575,7 @@
     if (ptr.active || petting || pos.air || walking || edge) { idleT = setTimeout(goSleep, 5000); return; }
     sleeping = true;
     setMood('sleepy');
+    playAnim('sleep', 0);
     say('呼…呼…', 0);
     clearInterval(zzzT);
     zzzT = setInterval(function () {
@@ -656,10 +690,10 @@
   function playFx(fx) {
     if (fx === 'squish') { duangSquash(); retriggerClass(petInner, 'squash', 360); }
     else if (fx === 'jump') { runAct('act-jump', 680); boing(0.6); spawnDust(2); }
-    else if (fx === 'shake') { runAct('act-shake', 1000); spawnFloat('💢', 0.76, 0.1, 'star'); }
+    else if (fx === 'shake') { playAnim('angry', 2); beep(180, 0.1, 'square', 0.04); }
     else if (fx === 'tilt') { runAct('act-tilt', 1000); }
-    else if (fx === 'heart') { runAct('act-heart', 1300); spawnFloat('♥', 0.42, 0.2, 'heart'); spawnFloat('♥', 0.6, 0.14, 'heart'); }
-    else if (fx === 'wave') { setMood('happy', 1600); showSprite(7, 1500); beep(660, 0.07, 'triangle', 0.05); }
+    else if (fx === 'heart') { playAnim('love', 1); spawnFloat('♥', 0.42, 0.2, 'heart'); spawnFloat('♥', 0.6, 0.14, 'heart'); }
+    else if (fx === 'wave') { playAnim('wave', 1); beep(660, 0.07, 'triangle', 0.05); }
     else if (fx === 'wink') { showSprite(1, 600); beep(760, 0.06, 'triangle', 0.04); }
   }
   function retriggerClass(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function () { el.classList.remove(cls); }, ms); }
@@ -669,8 +703,8 @@
   var eatIdx = 0;
   function eat(food, gain) {
     resetIdle(); cancelWalk(); leaveEdge(false);
-    setMood('happy', 2200);
-    showSprite(6, 1500);
+    setMood('happy', 2400);
+    playAnim('eat', 1);
     var line = EAT_LINES[eatIdx++ % EAT_LINES.length];
     if (/\+$/.test(line)) line += (gain || 1) + '⚡';
     say(line, 1700);
@@ -917,15 +951,15 @@
     else if (a === 'spin') { runAct('act-spin', 780); beep(660, 0.08, 'triangle', 0.05); setTimeout(function () { beep(880, 0.1, 'triangle', 0.05); }, 120); }
     else if (a === 'walk') { var bb = bounds(); walkTo((Math.random() * 2 - 1) * bb.xMax * 0.8, null); }
     else if (a === 'peek') { dockEdge(Math.random() < 0.5 ? 'left' : 'right'); }
-    else if (a === 'dance') { runAct('act-dance', 2200); beep(523, 0.08, 'triangle', 0.05); setTimeout(function () { beep(659, 0.08, 'triangle', 0.05); }, 150); setTimeout(function () { beep(784, 0.1, 'triangle', 0.05); }, 300); setTimeout(function () { beep(659, 0.08, 'triangle', 0.05); }, 450); }
-    else if (a === 'shake') { runAct('act-shake', 1000); spawnFloat('💢', 0.76, 0.1, 'star'); beep(180, 0.1, 'square', 0.04); }
-    else if (a === 'wave') { showSprite(7, 1600); runAct('act-jump', 680); spawnFloat('👋', 0.82, 0.14); beep(660, 0.07, 'triangle', 0.05); }
-    else if (a === 'chomp') { showSprite(6, 1400); crunch(); duangSquash(); spawnFloat('😋', 0.5, 0.12); }
+    else if (a === 'dance') { playAnim('dance', 2); beep(523, 0.08, 'triangle', 0.05); setTimeout(function () { beep(659, 0.08, 'triangle', 0.05); }, 150); setTimeout(function () { beep(784, 0.1, 'triangle', 0.05); }, 300); setTimeout(function () { beep(659, 0.08, 'triangle', 0.05); }, 450); setTimeout(function () { beep(784, 0.08, 'triangle', 0.05); }, 600); }
+    else if (a === 'shake') { playAnim('angry', 2); beep(180, 0.1, 'square', 0.04); }
+    else if (a === 'wave') { playAnim('wave', 2); beep(660, 0.07, 'triangle', 0.05); }
+    else if (a === 'chomp') { playAnim('eat', 1); crunch(); spawnFloat('😋', 0.5, 0.12); }
     else if (a === 'tilt') { runAct('act-tilt', 1000); }
     else if (a === 'squish') { duangSquash(); retriggerClass(petInner, 'squash', 360); }
     else if (a === 'wink') { showSprite(1, 700); beep(760, 0.06, 'triangle', 0.04); }
-    else if (a === 'heart') { runAct('act-heart', 1300); spawnFloat('♥', 0.42, 0.2, 'heart'); spawnFloat('♥', 0.6, 0.14, 'heart'); }
-    else if (a === 'sleep') { clearActs(); setMood('sleepy', 3400); spawnFloat('💤', 0.6, 0.1, 'zzz'); }
+    else if (a === 'heart') { playAnim('love', 2); spawnFloat('♥', 0.42, 0.2, 'heart'); spawnFloat('♥', 0.6, 0.14, 'heart'); }
+    else if (a === 'sleep') { setMood('sleepy', 4200); playAnim('sleep', 2); spawnFloat('💤', 0.6, 0.1, 'zzz'); }
   }
   function tryCommand(text) {
     for (var i = 0; i < CMDS.length; i++) {
